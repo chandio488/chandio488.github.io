@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#06132D">
-<title>RAHEEM AI OS</title>
+<title>RAHEEM NEXUS</title>
 <style>
   :root{
     --navy:#06132D; --royal:#092D69; --electric:#006EFF; --cyan:#00CFFF;
@@ -126,6 +126,30 @@
     box-shadow:0 4px 14px rgba(245,184,0,.35), inset 0 1px 0 rgba(255,255,255,.55);transition:.2s}
   .send:active{transform:scale(.95)}
   .hint{text-align:center;font-size:10.5px;color:#63779F;margin-top:7px;letter-spacing:.4px}
+
+  /* ---------- Live quick actions ---------- */
+  .live-row{display:flex;gap:8px;justify-content:center;margin-bottom:8px}
+  .live-pill{display:flex;align-items:center;gap:7px;padding:7px 14px;border-radius:999px;cursor:pointer;
+    background:rgba(6,19,45,.65);border:1px solid var(--line-gold);color:var(--text);
+    font-size:11.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;transition:.2s}
+  .live-pill svg{width:15px;height:15px;flex:none}
+  .live-pill:active{transform:scale(.95)}
+  .live-dot{width:7px;height:7px;border-radius:50%;background:#FF5A5A;box-shadow:0 0 7px #FF5A5A;flex:none}
+
+  /* ---------- Agent Mode model choice ---------- */
+  .opts{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+  .opt{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:9px 12px;border-radius:14px;cursor:pointer;
+    background:rgba(6,19,45,.65);border:1px solid rgba(0,207,255,.22);color:var(--text);
+    font:inherit;font-size:13px;font-weight:600;transition:.2s}
+  .opt small{font-weight:500;color:#8FA8D8;font-size:11.5px}
+  .opt .bolt{display:flex;flex:none}
+  .opt.rec{border-color:var(--gold);background:rgba(245,184,0,.10)}
+  .opt .tag{margin-left:auto;flex:none;font-size:9.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;
+    color:#23180A;background:linear-gradient(180deg,var(--gold2),var(--gold));border-radius:999px;padding:3px 8px}
+  .opt.picked{border-color:var(--gold);box-shadow:0 0 12px rgba(245,184,0,.35);color:#fff}
+  .opt:disabled{opacity:.55;cursor:default}
+  .opt.picked:disabled{opacity:1}
+
   @media (max-width:380px){ h1{font-size:23px} .send{padding:0 14px} }
 </style>
 </head>
@@ -139,8 +163,8 @@
       <circle cx="24" cy="17" r="2.6" fill="#00CFFF"/>
     </svg>
     <!-- APP NAME: the product name is set in ONE place — the APP_NAME constant in the script below. -->
-    <h1 id="appName">RAHEEM AI OS</h1>
-    <p class="tagline">Universal Agent OS</p>
+    <h1 id="appName">RAHEEM NEXUS</h1>
+    <p class="tagline">AI Command Engine</p>
     <div class="agent-row">
       <span class="lbl">Agent Mode</span>
       <label class="switch">
@@ -181,6 +205,18 @@
 
   <footer class="composer">
     <div id="chips"></div>
+    <div class="live-row">
+      <button class="live-pill" id="liveVoiceBtn" title="Live Voice" aria-label="Live Voice">
+        <span class="live-dot"></span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="#00CFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>
+        Live Voice
+      </button>
+      <button class="live-pill" id="liveVideoBtn" title="Live Video" aria-label="Live Video">
+        <span class="live-dot"></span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="#00CFFF" stroke-width="2" stroke-linecap="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>
+        Live Video
+      </button>
+    </div>
     <div class="bar">
       <button class="icon-btn" id="micBtn" title="Voice command" aria-label="Voice command">
         <svg viewBox="0 0 24 24" fill="none" stroke="#00CFFF" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
@@ -210,7 +246,7 @@
    APP NAME — change the product name HERE only (one place).
    The header title and browser tab title are set from this value.
    ================================================================ */
-const APP_NAME = "RAHEEM AI OS";
+const APP_NAME = "RAHEEM NEXUS";
 
 /* ---------------- Model pool (real registered pool) ---------------- */
 const POOL = [
@@ -372,16 +408,74 @@ function send() {
   const model = POOL[selectedModel].name;
   setTimeout(function () {
     typing.remove();
+    if (agentMode.checked) { showModelChoice(); return; }
     let reply = "Command received. This is the " + APP_NAME + " front-end test build — the interface is live, and the live engine link arrives in Phase 3. No live AI answer is faked here.\n\nSelected model: " + model + " (selection is interface state in this build).";
     if (sentAtts.length) {
       reply += "\nAttachments noted on this device only — nothing was uploaded.";
     }
-    if (agentMode.checked) {
-      reply += "\nAgent Mode is ON in this interface; autonomous execution connects with the same Phase 3 link.";
-    }
     reply += "\n\nThe engine itself is already proven today: a full bulletin in 5m 26s and a video enhanced in 19s.";
     addMsg(reply, "sys");
   }, 650);
+}
+
+/* ---------------- Live Voice / Live Video (Phase 3) ---------------- */
+document.getElementById("liveVoiceBtn").addEventListener("click", function () {
+  addMsg("Live Voice arrives with the Phase 3 live engine link — talk to " + APP_NAME + " in real time, like a call. This front-end test build does not start a live call yet; the button is in its final place, ready for the link.", "sys");
+});
+document.getElementById("liveVideoBtn").addEventListener("click", function () {
+  addMsg("Live Video arrives with the Phase 3 live engine link — show the engine anything on camera and it will see it and explain it live. This front-end test build does not open a live camera feed yet; the button is in its final place, ready for the link.", "sys");
+});
+
+/* ---------------- Agent Mode — model choice ---------------- */
+const AGENT_OPTIONS = [
+  { label: "Auto — All models combined", note: "best + fastest", rec: true, pool: -1 },
+  { label: "Gemini",     note: "primary",         pool: 0 },
+  { label: "OpenRouter", note: "free models",     pool: 1 },
+  { label: "Z.AI GLM",   note: "chat",            pool: 2 },
+  { label: "Ollama",     note: "local · on device", pool: 3 },
+  { label: "OpenCode",   note: "coding",          pool: 4 }
+];
+function showModelChoice() {
+  const d = addMsg("Agent Mode — who should run this command?", "sys");
+  const box = document.createElement("div");
+  box.className = "opts";
+  AGENT_OPTIONS.forEach(function (o) {
+    const b = document.createElement("button");
+    b.className = "opt" + (o.rec ? " rec" : "");
+    if (o.rec) {
+      const bolt = document.createElement("span");
+      bolt.className = "bolt";
+      bolt.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="#FFD45A" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>';
+      b.appendChild(bolt);
+    }
+    const name = document.createElement("span");
+    name.textContent = o.label;
+    const note = document.createElement("small");
+    note.textContent = o.note;
+    b.appendChild(name);
+    b.appendChild(note);
+    if (o.rec) {
+      const tag = document.createElement("span");
+      tag.className = "tag";
+      tag.textContent = "Recommended";
+      b.appendChild(tag);
+    }
+    b.addEventListener("click", function () {
+      box.querySelectorAll(".opt").forEach(function (x) { x.disabled = true; });
+      b.classList.add("picked");
+      if (o.pool >= 0) {
+        selectedModel = o.pool;
+        poolStrip.querySelectorAll(".chip").forEach(function (c, j) {
+          c.classList.toggle("sel", j === selectedModel);
+        });
+      }
+      const chosen = o.rec ? "Auto — all models combined (best + fastest)" : o.label;
+      addMsg("Chosen: " + chosen + ".\nThis is the " + APP_NAME + " front-end test build — the live engine link arrives in Phase 3, so no live run starts here yet. Your command is held exactly as written, ready for the link.", "sys");
+    });
+    box.appendChild(b);
+  });
+  d.appendChild(box);
+  window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
 }
 </script>
 </body>
