@@ -26,21 +26,23 @@
   }
   .app{max-width:760px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:0 14px}
 
-  /* ---------- Header ---------- */
+  /* ---------- Header (Muse-app layout: menu · avatar+name+status · call) ---------- */
   header{
-    position:sticky;top:0;z-index:20;text-align:center;padding:10px 4px 12px;
-    background:linear-gradient(180deg, rgba(6,19,45,.96) 70%, rgba(6,19,45,0));
+    position:sticky;top:0;z-index:20;padding:8px 4px 10px;
+    background:linear-gradient(180deg, rgba(6,19,45,.97) 72%, rgba(6,19,45,0));
   }
-  .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px}
+  .topbar{display:flex;justify-content:space-between;align-items:flex-start}
   .menu-wrap{position:relative}
   .menu-drop{
-    position:absolute;top:50px;left:0;width:238px;text-align:left;z-index:40;
+    position:absolute;top:50px;left:0;width:264px;text-align:left;z-index:40;
     background:linear-gradient(160deg, var(--card), var(--card2));
     border:1px solid var(--line-cyan);border-radius:16px;padding:13px 14px;
     box-shadow:0 14px 34px rgba(0,0,0,.5), 0 0 18px rgba(0,110,255,.12);
+    max-height:70dvh;overflow-y:auto;
   }
   .menu-drop[hidden]{display:none}
-  .menu-title{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gold2);margin-bottom:9px}
+  .menu-title{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gold2);margin:12px 0 8px}
+  .menu-title:first-child{margin-top:0}
   .lang-wrap{display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;width:100%;
     background:rgba(6,19,45,.65);border:1px solid var(--line-cyan)}
   .lang-wrap svg{width:15px;height:15px;flex:none}
@@ -48,7 +50,46 @@
     font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
   .lang-wrap select option{background:#06132D;color:#D9E8FF}
   .lang-note{font-size:10.5px;color:#63779F;margin-top:8px;letter-spacing:.3px;line-height:1.45}
-  .crown{width:84px;height:auto;margin:2px auto 4px;display:block;overflow:visible;filter:drop-shadow(0 2px 10px rgba(245,184,0,.5))}
+  .fld{width:100%;padding:9px 12px;border-radius:12px;border:1px solid var(--line-cyan);
+    background:rgba(6,19,45,.65);color:#fff;font:inherit;font-size:13px;outline:none;margin-bottom:7px}
+  .fld::placeholder{color:#63779F}
+  .pw-wrap{position:relative}
+  .pw-wrap .fld{padding-right:42px;margin-bottom:7px}
+  .eye{position:absolute;right:5px;top:3px;width:32px;height:32px;border:none;border-radius:50%;
+    background:transparent;color:#8FA8D8;font-size:15px;cursor:pointer}
+  .mbtn{display:block;width:100%;padding:10px;border-radius:12px;cursor:pointer;border:none;
+    background:linear-gradient(180deg,var(--gold2),var(--gold));color:#23180A;
+    font:inherit;font-size:13px;font-weight:800;letter-spacing:.4px}
+  .mbtn.ghost{background:transparent;border:1px solid var(--line-cyan);color:var(--text);font-weight:700}
+  .mstat{font-size:11px;color:#8FA8D8;margin-top:7px;line-height:1.5}
+  .mstat b{color:var(--gold2)}
+  .tgl-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 2px 2px}
+  .tgl-row span{font-size:12.5px;font-weight:600;color:var(--text)}
+
+  .identity{text-align:center;flex:1;min-width:0;padding:0 6px}
+  .avatar{width:62px;height:62px;margin:0 auto 3px;display:block;filter:drop-shadow(0 3px 10px rgba(0,110,255,.35))}
+  h1{
+    font-size:22px;font-weight:800;letter-spacing:2.2px;line-height:1.1;
+    background:linear-gradient(180deg,#FFF3C4 0%, var(--gold2) 45%, var(--gold) 80%);
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:var(--gold);
+  }
+  .status-line{font-size:11.5px;font-weight:600;color:var(--cyan);margin-top:3px;letter-spacing:.3px;min-height:15px}
+  .status-line.working{color:var(--gold2)}
+  .status-line.waiting{color:var(--gold2)}
+  .agent-row{display:flex;justify-content:center;align-items:center;gap:9px;margin-top:8px}
+  .agent-row .lbl{font-size:10.5px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--text)}
+  .switch{position:relative;display:inline-block;width:46px;height:25px;flex:none}
+  .switch input{opacity:0;width:0;height:0;position:absolute}
+  .track{position:absolute;inset:0;border-radius:999px;cursor:pointer;transition:.25s;
+    background:rgba(9,45,105,.9);border:1px solid var(--line-cyan)}
+  .track:before{content:"";position:absolute;width:17px;height:17px;left:3px;top:3px;border-radius:50%;
+    background:#9DB9E8;transition:.25s}
+  .switch input:checked + .track{background:rgba(245,184,0,.18);border-color:var(--gold);
+    box-shadow:0 0 12px rgba(245,184,0,.35)}
+  .switch input:checked + .track:before{transform:translateX(21px);
+    background:linear-gradient(180deg,var(--gold2),var(--gold))}
+  .agent-state{font-size:11px;font-weight:700;color:#8FA8D8;min-width:26px;text-align:left}
+  .agent-state.on{color:var(--gold2)}
 
   /* ---------- Live Call ---------- */
   .call-pill{flex:none;display:flex;align-items:center;gap:7px;height:42px;padding:0 16px;border-radius:999px;cursor:pointer;
@@ -56,8 +97,6 @@
     font-size:13.5px;font-weight:800;letter-spacing:.4px;
     box-shadow:0 4px 14px rgba(245,184,0,.35), inset 0 1px 0 rgba(255,255,255,.55);transition:.2s}
   .call-pill:active{transform:scale(.95)}
-  .call-line{font-size:11.5px;font-weight:700;color:var(--gold2);margin-top:8px;letter-spacing:.4px}
-  .call-line[hidden]{display:none}
   .call-sheet{position:fixed;left:0;right:0;bottom:0;z-index:60;max-width:760px;margin:0 auto;
     padding:10px 14px calc(14px + env(safe-area-inset-bottom));
     background:linear-gradient(180deg, rgba(9,45,105,.97), rgba(6,19,45,.99));
@@ -76,38 +115,31 @@
   .call-cancel{display:block;width:100%;padding:11px;margin-top:2px;border-radius:12px;cursor:pointer;
     border:1px solid rgba(0,207,255,.22);background:transparent;color:var(--text);
     font:inherit;font-size:13.5px;font-weight:700}
-  h1{
-    font-size:27px;font-weight:800;letter-spacing:2.5px;line-height:1.1;
-    background:linear-gradient(180deg,#FFF3C4 0%, var(--gold2) 45%, var(--gold) 80%);
-    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:var(--gold);
-  }
-  .tagline{font-size:11px;letter-spacing:3.5px;text-transform:uppercase;color:var(--cyan);margin-top:3px}
-  .agent-row{display:flex;justify-content:center;align-items:center;gap:9px;margin-top:11px}
-  .agent-row .lbl{font-size:11px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--text)}
-  .switch{position:relative;display:inline-block;width:50px;height:27px;flex:none}
-  .switch input{opacity:0;width:0;height:0;position:absolute}
-  .track{position:absolute;inset:0;border-radius:999px;cursor:pointer;transition:.25s;
-    background:rgba(9,45,105,.9);border:1px solid var(--line-cyan)}
-  .track:before{content:"";position:absolute;width:19px;height:19px;left:3px;top:3px;border-radius:50%;
-    background:#9DB9E8;transition:.25s}
-  .switch input:checked + .track{background:rgba(245,184,0,.18);border-color:var(--gold);
-    box-shadow:0 0 12px rgba(245,184,0,.35)}
-  .switch input:checked + .track:before{transform:translateX(23px);
-    background:linear-gradient(180deg,var(--gold2),var(--gold))}
-  .agent-state{font-size:11px;font-weight:700;color:#8FA8D8;min-width:26px;text-align:left}
-  .agent-state.on{color:var(--gold2)}
 
-  /* ---------- Messages (clean, open conversation) ---------- */
-  #messages{flex:1;padding:18px 2px 12px;display:flex;flex-direction:column;gap:16px}
+  /* ---------- Messages (Muse chat style) ---------- */
+  #messages{flex:1;padding:16px 2px 12px;display:flex;flex-direction:column;gap:16px}
   .msg{font-size:15px;line-height:1.6;white-space:pre-wrap;word-wrap:break-word}
   .msg.sys{align-self:stretch;color:var(--text);padding:0 2px}
   .msg.me{align-self:flex-end;max-width:85%;padding:10px 15px;border-radius:20px;border-bottom-right-radius:6px;
-    background:linear-gradient(160deg, rgba(0,110,255,.32), rgba(9,45,105,.7));
-    border:1px solid rgba(0,207,255,.30);color:#fff}
-  .msg .att{display:block;margin-top:6px;font-size:12px;color:var(--gold2)}
+    background:linear-gradient(160deg,#2E8BFF, var(--electric));color:#fff;
+    box-shadow:0 4px 14px rgba(0,110,255,.30)}
+  .msg .att{display:block;margin-top:6px;font-size:12px;color:#EAF3FF}
   .msg.typing{color:#8FA8D8;letter-spacing:3px}
+  .meta{font-size:10.5px;color:#63779F;margin-top:5px;letter-spacing:.3px}
 
-  /* ---------- Composer ---------- */
+  /* ---------- Human-step card (Take Browser handoff) ---------- */
+  .human-card{align-self:stretch;border:1px solid var(--gold);border-radius:16px;padding:14px;
+    background:rgba(245,184,0,.07);box-shadow:0 0 16px rgba(245,184,0,.15)}
+  .human-card .hc-title{font-size:14.5px;font-weight:800;color:#fff;margin-bottom:5px}
+  .human-card .hc-text{font-size:13.5px;color:var(--text);line-height:1.55;margin-bottom:11px;white-space:pre-wrap}
+  .human-card .hc-btns{display:flex;flex-direction:column;gap:7px}
+  .hc-btn{padding:12px;border-radius:12px;cursor:pointer;font:inherit;font-size:14px;font-weight:800;text-align:center;
+    border:1px solid var(--line-cyan);background:rgba(0,110,255,.16);color:#fff;text-decoration:none;display:block}
+  .hc-btn.done-btn{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#23180A;border:none}
+  .hc-btn:disabled{opacity:.5;cursor:default}
+  .human-card.done{border-color:rgba(0,207,255,.35);background:rgba(0,110,255,.06);box-shadow:none}
+
+  /* ---------- Composer (one rounded dark pill bar) ---------- */
   .composer{position:sticky;bottom:0;z-index:20;padding:8px 0 calc(10px + env(safe-area-inset-bottom));
     background:linear-gradient(180deg, rgba(6,19,45,0), rgba(6,19,45,.97) 30%)}
   #chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px}
@@ -129,7 +161,7 @@
   .sheet-row small{color:#8FA8D8;font-weight:500;font-size:12px;margin-left:auto}
   .sheet-row:active{background:rgba(0,110,255,.16)}
   .bar{display:flex;align-items:flex-end;gap:7px;background:linear-gradient(160deg, var(--card), var(--card2));
-    border:1px solid var(--line-cyan);border-radius:24px;padding:8px;
+    border:1px solid var(--line-cyan);border-radius:26px;padding:7px;
     box-shadow:0 10px 30px rgba(0,0,0,.45), 0 0 18px rgba(0,110,255,.12)}
   .icon-btn{flex:none;width:42px;height:42px;border-radius:50%;border:1px solid rgba(0,207,255,.30);
     background:rgba(0,110,255,.14);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s;color:var(--cyan)}
@@ -141,11 +173,12 @@
   #input{flex:1;min-width:0;resize:none;border:none;outline:none;background:transparent;color:#fff;
     font:inherit;font-size:15px;line-height:1.4;max-height:110px;padding:10px 4px}
   #input::placeholder{color:#7E97C4}
-  .send{flex:none;height:42px;padding:0 20px;border:none;border-radius:999px;cursor:pointer;
+  .send{flex:none;width:42px;height:42px;border:none;border-radius:50%;cursor:pointer;
     background:linear-gradient(180deg,var(--gold2),var(--gold));color:#23180A;
-    font-size:13px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;
+    display:flex;align-items:center;justify-content:center;
     box-shadow:0 4px 14px rgba(245,184,0,.35), inset 0 1px 0 rgba(255,255,255,.55);transition:.2s}
-  .send:active{transform:scale(.95)}
+  .send svg{width:19px;height:19px}
+  .send:active{transform:scale(.93)}
   .hint{text-align:center;font-size:10.5px;color:#63779F;margin-top:7px;letter-spacing:.4px}
 
   /* ---------- Agent Mode model choice (in-chat step) ---------- */
@@ -162,7 +195,7 @@
   .opt:disabled{opacity:.55;cursor:default}
   .opt.picked:disabled{opacity:1}
 
-  @media (max-width:380px){ h1{font-size:23px} .send{padding:0 14px} }
+  @media (max-width:380px){ h1{font-size:19px} }
 </style>
 </head>
 <body>
@@ -175,6 +208,36 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="#00CFFF" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
         <div class="menu-drop" id="menuDrop" hidden>
+          <p class="menu-title">Engine Link — Phase 3</p>
+          <input class="fld" id="endpointFld" type="url" inputmode="url" placeholder="Engine endpoint URL" autocomplete="off">
+          <div class="pw-wrap">
+            <input class="fld" id="tokenFld" type="password" placeholder="Access token (paste once)" autocomplete="off">
+            <button class="eye" id="tokenEye" aria-label="Show or hide token">👁</button>
+          </div>
+          <button class="mbtn" id="connectBtn">Connect</button>
+          <p class="mstat" id="engineStat">Not connected. The endpoint + token live only in this page's memory — never stored, never shown to any model.</p>
+
+          <p class="menu-title">KeyVault — Save an API Key</p>
+          <input class="fld" id="vaultService" type="text" placeholder="Service name (e.g. OpenAI)" autocomplete="off">
+          <div class="pw-wrap">
+            <input class="fld" id="vaultSecret" type="password" placeholder="API key / password — blind entry" autocomplete="off">
+            <button class="eye" id="vaultEye" aria-label="Show or hide key">👁</button>
+          </div>
+          <button class="mbtn" id="vaultSaveBtn">Save to Vault</button>
+          <p class="mstat">Blind entry: the key travels only from this field into the encrypted vault. The chat and the models never receive it — not even its length.</p>
+          <button class="mbtn ghost" id="vaultListBtn">Show saved key names</button>
+          <p class="mstat" id="vaultList"></p>
+
+          <div class="tgl-row">
+            <span>🔊 Voice replies</span>
+            <label class="switch"><input type="checkbox" id="voiceTgl"><span class="track"></span></label>
+          </div>
+          <div class="tgl-row">
+            <span>🌐 Human-step demo</span>
+            <button class="mbtn ghost" id="humanDemoBtn" style="width:auto;padding:7px 14px">Try it</button>
+          </div>
+          <p class="mstat" id="serverTimeLine"></p>
+
           <p class="menu-title">Language</p>
           <label class="lang-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="#00CFFF" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg>
@@ -201,25 +264,37 @@
           <p class="lang-note" id="langNote"></p>
         </div>
       </div>
+
+      <div class="identity">
+        <!-- Our own NEXUS character: a round helper wearing headphones, at its laptop.
+             (The crown now lives only in the APK icon/splash.) -->
+        <svg class="avatar" viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="32" cy="27" r="16" fill="#092D69" stroke="#00CFFF" stroke-width="2"/>
+          <path d="M16 27a16 16 0 0 1 32 0" fill="none" stroke="#F5B800" stroke-width="3.4" stroke-linecap="round"/>
+          <rect x="12.5" y="24" width="6.5" height="11" rx="3" fill="#F5B800"/>
+          <rect x="45" y="24" width="6.5" height="11" rx="3" fill="#F5B800"/>
+          <circle cx="26.5" cy="26" r="2.1" fill="#00CFFF"/>
+          <circle cx="37.5" cy="26" r="2.1" fill="#00CFFF"/>
+          <path d="M27 33.5q5 3.6 10 0" fill="none" stroke="#FFD45A" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M45 35q6 1 6.5 6" fill="none" stroke="#F5B800" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="51.5" cy="43" r="2" fill="#00CFFF"/>
+          <rect x="17" y="47" width="30" height="10" rx="2.5" fill="#0B2B5B" stroke="#00CFFF" stroke-width="1.6"/>
+          <circle cx="32" cy="52" r="2" fill="#F5B800"/>
+        </svg>
+        <h1 id="appName">RAHEEM NEXUS</h1>
+        <p class="status-line" id="statusLine">Online</p>
+        <div class="agent-row">
+          <span class="lbl">Agent Mode</span>
+          <label class="switch">
+            <input type="checkbox" id="agentMode">
+            <span class="track"></span>
+          </label>
+          <span class="agent-state" id="agentState">OFF</span>
+        </div>
+      </div>
+
       <button class="call-pill" id="liveVoiceBtn" title="Live Call" aria-label="Live Call">📞 Live Call</button>
     </div>
-    <svg class="crown" viewBox="0 0 64 48" aria-hidden="true">
-      <path d="M14 34 L11 16 L24 25 L32 10 L40 25 L53 16 L50 34 Z" fill="none" stroke="#F5B800" stroke-width="2.6" stroke-linejoin="round"/>
-      <rect x="14" y="36" width="36" height="4" rx="2" fill="#F5B800"/>
-      <circle cx="32" cy="24" r="2.8" fill="#00CFFF"/>
-    </svg>
-    <!-- APP NAME: the product name is set in ONE place — the APP_NAME constant in the script below. -->
-    <h1 id="appName">RAHEEM NEXUS</h1>
-    <p class="tagline">AI Command Engine</p>
-    <div class="agent-row">
-      <span class="lbl">Agent Mode</span>
-      <label class="switch">
-        <input type="checkbox" id="agentMode">
-        <span class="track"></span>
-      </label>
-      <span class="agent-state" id="agentState">OFF</span>
-    </div>
-    <p class="call-line" id="callLine" hidden></p>
   </header>
 
   <main id="messages" aria-live="polite"></main>
@@ -248,13 +323,15 @@
       <button class="icon-btn" id="plusBtn" title="Attach" aria-label="Attach a file">
         <svg viewBox="0 0 24 24" fill="none" stroke="#00CFFF" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
       </button>
-      <textarea id="input" rows="1" placeholder="Type a command…"></textarea>
+      <textarea id="input" rows="1" placeholder="Message"></textarea>
       <button class="icon-btn" id="micBtn" title="Voice command" aria-label="Voice command">
         <svg viewBox="0 0 24 24" fill="none" stroke="#00CFFF" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
       </button>
-      <button class="send" id="sendBtn">Send</button>
+      <button class="send" id="sendBtn" title="Send" aria-label="Send">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#23180A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+      </button>
     </div>
-    <p class="hint">Front-end test build · attachments stay on this device · nothing is uploaded</p>
+    <p class="hint">Phase 3 · live engine link — connect it in the ☰ menu · attachments stay on this device</p>
     <input type="file" id="photoFile" accept="image/*" hidden>
     <input type="file" id="videoFile" accept="video/*" hidden>
     <input type="file" id="docFile" accept=".pdf,.doc,.docx,.txt,.md,.csv,.xls,.xlsx,.ppt,.pptx,.zip" hidden>
@@ -267,60 +344,49 @@
     <button class="call-cancel" id="callCancel">Cancel</button>
   </div>
 </div>
-
 <script>
 "use strict";
 /* ================================================================
    APP NAME — change the product name HERE only (one place).
-   The header title and browser tab title are set from this value.
    ================================================================ */
 const APP_NAME = "RAHEEM NEXUS";
-
-/* ---------------- Model pool (real registered pool; interface state) ---------------- */
-const POOL = [
-  { name: "RAHEEM Core Engine", note: "Our own · bulletin 5m26s · video 19s", status: "g" },
-  { name: "Gemini ×6",    note: "Primary",        status: "g" },
-  { name: "OpenRouter",   note: "Free models",    status: "g" },
-  { name: "Z.AI GLM",     note: "Chat",           status: "g" },
-  { name: "Ollama",       note: "Local",          status: "n" },
-  { name: "OpenCode",     note: "Coding · installed", status: "g" },
-  { name: "Groq",         note: "Blocked · edge", status: "r" }
-];
-let selectedModel = 0;
-
-/* ---------------- Header ---------------- */
 document.getElementById("appName").textContent = APP_NAME;
 document.title = APP_NAME;
 
-const agentMode = document.getElementById("agentMode");
-const agentState = document.getElementById("agentState");
-agentMode.addEventListener("change", function () {
-  agentState.textContent = agentMode.checked ? "ON" : "OFF";
-  agentState.classList.toggle("on", agentMode.checked);
-});
+/* ================================================================
+   PHASE 3 — LIVE ENGINE LINK
+   The endpoint + access token live ONLY in this page's memory
+   (typed/pasted once in the ☰ menu; never localStorage, never
+   shown to any model). Every send is a real POST /chat to the
+   engine; if the engine is unreachable the app says so honestly
+   and queues the message — replies are never faked.
+   ================================================================ */
+const engine = { endpoint: "", token: "", connected: false };
+let history = [];            // [{role:"user"|"assistant", text}]
+let pendingQueue = [];       // messages held while the engine is offline
+let serverDriftMs = 0;       // device clock minus server corrected clock
+let voiceReplies = false;
+let callPartner = "Super Model (Auto)";
+let waitingHuman = 0;        // tasks waiting on the owner
 
-/* ---------------- Corner menu (language lives here, off the main screen) ---------------- */
-const menuBtn = document.getElementById("menuBtn");
-const menuDrop = document.getElementById("menuDrop");
-menuBtn.addEventListener("click", function (e) {
-  e.stopPropagation();
-  menuDrop.hidden = !menuDrop.hidden;
-});
-menuDrop.addEventListener("click", function (e) { e.stopPropagation(); });
-document.addEventListener("click", function () { menuDrop.hidden = true; });
-
-/* ---------------- Language (front-end state; Urdu first) ---------------- */
-const langSel = document.getElementById("langSel");
-let replyLang = "Urdu";
-document.getElementById("langNote").textContent =
-  "Replies start in Urdu. Write or ask in any other language and " + APP_NAME + " answers in that language automatically.";
-langSel.addEventListener("change", function () {
-  replyLang = langSel.options[langSel.selectedIndex].dataset.name;
-});
+const statusLine = document.getElementById("statusLine");
+function setStatus(text, cls) {
+  statusLine.textContent = text;
+  statusLine.className = "status-line" + (cls ? " " + cls : "");
+}
+function refreshIdleStatus() {
+  if (waitingHuman > 0) { setStatus("آپ کے قدم کا انتظار", "waiting"); return; }
+  setStatus(engine.connected ? "Online" : "Online — engine not connected", "");
+}
 
 /* ---------------- Messages ---------------- */
 const messages = document.getElementById("messages");
-function addMsg(text, who, atts) {
+function fmtSize(b) {
+  if (b < 1024) return b + " B";
+  if (b < 1048576) return (b / 1024).toFixed(1) + " KB";
+  return (b / 1048576).toFixed(1) + " MB";
+}
+function addMsg(text, who, atts, meta) {
   const d = document.createElement("div");
   d.className = "msg " + who;
   d.textContent = text;
@@ -332,19 +398,174 @@ function addMsg(text, who, atts) {
       d.appendChild(s);
     });
   }
+  if (meta) {
+    const m = document.createElement("div");
+    m.className = "meta";
+    m.textContent = meta;
+    d.appendChild(m);
+  }
   messages.appendChild(d);
   window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
   return d;
 }
-function fmtSize(b) {
-  if (b < 1024) return b + " B";
-  if (b < 1048576) return (b / 1024).toFixed(1) + " KB";
-  return (b / 1048576).toFixed(1) + " MB";
+function displayTime(iso) {
+  try {
+    const t = new Date(iso);
+    return t.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  } catch (e) { return ""; }
+}
+function noteServerTime(iso) {
+  /* Clock discipline: if this device's clock disagrees with the
+     server's corrected time by >60s, the server time is the standard. */
+  if (!iso) return;
+  const srv = Date.parse(iso);
+  if (isNaN(srv)) return;
+  serverDriftMs = Date.now() - srv;
+  const line = document.getElementById("serverTimeLine");
+  if (Math.abs(serverDriftMs) > 60000) {
+    line.innerHTML = "⏰ Server time (standard): <b>" + displayTime(iso) +
+      "</b> — this device's clock differs by " +
+      Math.round(Math.abs(serverDriftMs) / 1000) + "s, so the server's corrected time is shown.";
+  } else {
+    line.textContent = "⏰ Server time: " + displayTime(iso) + " (in step with this device).";
+  }
 }
 
-addMsg("Welcome to " + APP_NAME + " — your AI assistant and agent. Type a command, speak it, or tap + to attach a photo, video, document or HTML file. Turn on Agent Mode and the system asks which engine should run your command.\n\nThis is the front-end test build: the interface is live, and the live engine link arrives in Phase 3 — no AI answers are faked here.", "sys");
+/* ---------------- Voice replies (speechSynthesis) ---------------- */
+function speak(text) {
+  if (!voiceReplies || !("speechSynthesis" in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text.slice(0, 600));
+    const voices = window.speechSynthesis.getVoices();
+    const ur = voices.find(function (v) { return v.lang && v.lang.toLowerCase().indexOf("ur") === 0; });
+    if (ur) { u.voice = ur; u.lang = ur.lang; } else { u.lang = "ur-PK"; }
+    window.speechSynthesis.speak(u);
+  } catch (e) { /* voice is an extra; the text always shows */ }
+}
+document.getElementById("voiceTgl").addEventListener("change", function () {
+  voiceReplies = this.checked;
+  if (voiceReplies) addMsg("🔊 Voice replies ON — answers will be read aloud (Urdu voice if this device has one).", "sys");
+});
 
-/* ---------------- Attachments (front-end only, never uploaded) ---------------- */
+/* ---------------- Engine link (menu) ---------------- */
+const endpointFld = document.getElementById("endpointFld");
+const tokenFld = document.getElementById("tokenFld");
+const engineStat = document.getElementById("engineStat");
+function wireEye(btnId, fldId) {
+  const b = document.getElementById(btnId), f = document.getElementById(fldId);
+  b.addEventListener("click", function () {
+    f.type = f.type === "password" ? "text" : "password";
+  });
+}
+wireEye("tokenEye", "tokenFld");
+wireEye("vaultEye", "vaultSecret");
+
+function apiFetch(path, opts) {
+  opts = opts || {};
+  opts.headers = Object.assign({ "Content-Type": "application/json" },
+    engine.token ? { "X-Nexus-Token": engine.token } : {}, opts.headers || {});
+  return fetch(engine.endpoint.replace(/\/+$/, "") + path, opts);
+}
+document.getElementById("connectBtn").addEventListener("click", function () {
+  engine.endpoint = endpointFld.value.trim();
+  engine.token = tokenFld.value.trim();
+  tokenFld.value = "";  // the token now lives only in the memory variable
+  if (!engine.endpoint || !engine.token) {
+    engineStat.innerHTML = "<b>Endpoint and token are both needed.</b>";
+    return;
+  }
+  engineStat.textContent = "Connecting…";
+  fetch(engine.endpoint.replace(/\/+$/, "") + "/health")
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      noteServerTime(j.server_time);
+      return apiFetch("/chat", { method: "POST", body: JSON.stringify({ message: "سلام", mode: "auto" }) });
+    })
+    .then(function (r) {
+      if (r.status === 401) throw new Error("token rejected");
+      if (!r.ok) throw new Error("engine check failed");
+      return r.json();
+    })
+    .then(function () {
+      engine.connected = true;
+      engineStat.innerHTML = "<b>Connected.</b> The engine answered a live check.";
+      document.getElementById("menuDrop").hidden = true;
+      addMsg("✅ Engine connected — " + APP_NAME + " is live. Every command now gets a real answer from the model pool.", "sys");
+      refreshIdleStatus();
+      flushQueue();
+    })
+    .catch(function (e) {
+      engine.connected = false;
+      engineStat.innerHTML = "<b>Could not connect:</b> " + e.message + ". Check the endpoint and token.";
+    });
+});
+
+/* ---------------- KeyVault — blind entry ----------------
+   The secret goes from the field straight to POST /vault/keys.
+   It is cleared from the field immediately; the chat layer only
+   ever learns "a credential for service X was saved" — never the
+   value, never its length. */
+document.getElementById("vaultSaveBtn").addEventListener("click", function () {
+  const svc = document.getElementById("vaultService");
+  const sec = document.getElementById("vaultSecret");
+  const service = svc.value.trim();
+  if (!engine.connected) { addMsg("پہلے ☰ مینیو سے انجن کنیکٹ کریں — والٹ انجن کے اندر ہے۔", "sys"); return; }
+  if (!service || !sec.value) { addMsg("Service name اور key دونوں درکار ہیں۔", "sys"); return; }
+  const secret = sec.value;
+  sec.value = "";  // cleared at once; only the fetch below carries it
+  apiFetch("/vault/keys", { method: "POST", body: JSON.stringify({ service: service, secret: secret }) })
+    .then(function (r) {
+      if (!r.ok) throw new Error("vault refused");
+      svc.value = "";
+      document.getElementById("menuDrop").hidden = true;
+      addMsg("🔐 «" + service + "» کی کلید انکرپٹڈ والٹ میں محفوظ ہو گئی۔ اس کی قیمت چیٹ یا کسی ماڈل کو کبھی نہیں دکھائی جاتی — صرف سسٹم اسے اپنے کالز کے اندر استعمال کر سکتا ہے۔", "sys");
+    })
+    .catch(function () {
+      addMsg("⚠️ والٹ میں محفوظ نہیں ہو سکی — انجن سے رابطہ چیک کریں۔ کلید فیلڈ سے صاف کر دی گئی ہے؛ دوبارہ درج کریں۔", "sys");
+    });
+});
+document.getElementById("vaultListBtn").addEventListener("click", function () {
+  const out = document.getElementById("vaultList");
+  if (!engine.connected) { out.textContent = "Connect the engine first."; return; }
+  apiFetch("/vault/keys")
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      if (!j.keys || !j.keys.length) { out.textContent = "No keys saved yet."; return; }
+      out.innerHTML = "Saved (names only): <b>" +
+        j.keys.map(function (k) { return k.service; }).join(", ") + "</b>";
+    })
+    .catch(function () { out.textContent = "Could not read the vault list."; });
+});
+
+/* ---------------- Corner menu ---------------- */
+const menuBtn = document.getElementById("menuBtn");
+const menuDrop = document.getElementById("menuDrop");
+menuBtn.addEventListener("click", function (e) {
+  e.stopPropagation();
+  menuDrop.hidden = !menuDrop.hidden;
+});
+menuDrop.addEventListener("click", function (e) { e.stopPropagation(); });
+document.addEventListener("click", function () { menuDrop.hidden = true; });
+
+/* ---------------- Language (Urdu first; replies auto-match) ---------------- */
+const langSel = document.getElementById("langSel");
+let replyLang = "Urdu";
+document.getElementById("langNote").textContent =
+  "Replies start in Urdu. Write or ask in any other language and " + APP_NAME + " answers in that language automatically.";
+langSel.addEventListener("change", function () {
+  replyLang = langSel.options[langSel.selectedIndex].dataset.name;
+});
+
+/* ---------------- Agent Mode toggle ---------------- */
+const agentMode = document.getElementById("agentMode");
+const agentState = document.getElementById("agentState");
+agentMode.addEventListener("change", function () {
+  agentState.textContent = agentMode.checked ? "ON" : "OFF";
+  agentState.classList.toggle("on", agentMode.checked);
+});
+
+/* ---------------- Attachments (stay on this device) ---------------- */
 let attachments = [];
 const chipsBox = document.getElementById("chips");
 function renderChips() {
@@ -383,7 +604,6 @@ wirePicker("videoBtn", "videoFile");
 wirePicker("docBtn", "docFile");
 wirePicker("htmlBtn", "htmlFile");
 
-/* ---------------- Attach sheet (the + button) ---------------- */
 const plusBtn = document.getElementById("plusBtn");
 const attachSheet = document.getElementById("attachSheet");
 plusBtn.addEventListener("click", function () {
@@ -408,14 +628,8 @@ if (SR) {
     autoGrow();
     input.focus();
   });
-  recog.addEventListener("end", function () {
-    listening = false;
-    micBtn.classList.remove("rec");
-  });
-  recog.addEventListener("error", function () {
-    listening = false;
-    micBtn.classList.remove("rec");
-  });
+  recog.addEventListener("end", function () { listening = false; micBtn.classList.remove("rec"); });
+  recog.addEventListener("error", function () { listening = false; micBtn.classList.remove("rec"); });
   micBtn.addEventListener("click", function () {
     if (listening) { recog.stop(); return; }
     try { recog.start(); listening = true; micBtn.classList.add("rec"); }
@@ -428,7 +642,7 @@ if (SR) {
   });
 }
 
-/* ---------------- Send ---------------- */
+/* ---------------- Send → real engine ---------------- */
 function autoGrow() {
   input.style.height = "auto";
   input.style.height = Math.min(input.scrollHeight, 110) + "px";
@@ -439,6 +653,7 @@ input.addEventListener("keydown", function (e) {
 });
 document.getElementById("sendBtn").addEventListener("click", send);
 
+const PROVIDER_LABEL = { gemini: "Gemini", openrouter: "OpenRouter", zai: "Z.AI GLM", ollama: "Ollama (local)", core: "RAHEEM Core Engine", auto: "Auto" };
 function send() {
   const text = input.value.trim();
   if (!text && !attachments.length) return;
@@ -449,81 +664,74 @@ function send() {
   attachments = [];
   renderChips();
   attachSheet.hidden = true;
-
-  const typing = addMsg("···", "sys typing");
-  const model = POOL[selectedModel].name;
-  setTimeout(function () {
-    typing.remove();
-    if (agentMode.checked) { showModelChoice(); return; }
-    let reply = "Command received. This is the " + APP_NAME + " front-end test build — the interface is live, and the live engine link arrives in Phase 3. No live AI answer is faked here.\n\nSelected model: " + model + " · Language: " + replyLang + " (selections are interface state in this build; replies auto-match the language you write in).";
-    if (sentAtts.length) {
-      reply += "\nAttachments noted on this device only — nothing was uploaded.";
-    }
-    reply += "\n\nThe engine itself is already proven today: a full bulletin in 5m 26s and a video enhanced in 19s.";
-    addMsg(reply, "sys");
-  }, 650);
+  const note = sentAtts.length ? " (attachments stay on this device in this phase)" : "";
+  if (agentMode.checked) { showModelChoice(text + note); return; }
+  runCommand(text + note, "auto");
 }
-
-/* ---------------- Live Call (header pill; partner choice, Phase 3 link) ---------------- */
-const CALL_PARTNERS = [
-  { label: "Super Model (Auto)", note: "سب ماڈلز کی مشترکہ طاقت", rec: true, bolt: true },
-  { label: "Gemini", note: "primary" },
-  { label: "Muse", note: "long-form" },
-  { label: "RAHEEM Core Engine", note: "our own built engine" }
-];
-let callPartner = "Super Model (Auto)";
-const callSheet = document.getElementById("callSheet");
-const callOpts = document.getElementById("callOpts");
-const callLine = document.getElementById("callLine");
-CALL_PARTNERS.forEach(function (p) {
-  const b = document.createElement("button");
-  b.className = "call-opt" + (p.rec ? " rec picked" : "");
-  if (p.bolt) {
-    const bolt = document.createElement("span");
-    bolt.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="#FFD45A" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>';
-    b.appendChild(bolt);
+function runCommand(text, mode) {
+  if (!engine.connected) {
+    pendingQueue.push({ text: text, mode: mode });
+    addMsg("⚠️ Engine is not connected yet, so no answer was faked. Your message is saved in this app's queue — open the ☰ menu, paste the engine endpoint + your access token once, tap Connect, and queued messages send themselves.", "sys");
+    return;
   }
-  const name = document.createElement("span");
-  name.textContent = p.label;
-  const note = document.createElement("small");
-  note.textContent = p.note;
-  b.appendChild(name);
-  b.appendChild(note);
-  if (p.rec) {
-    const tag = document.createElement("span");
-    tag.className = "tag";
-    tag.textContent = "Recommended";
-    b.appendChild(tag);
-  }
-  b.addEventListener("click", function () {
-    callPartner = p.label;
-    callOpts.querySelectorAll(".call-opt").forEach(function (x) { x.classList.remove("picked"); });
-    b.classList.add("picked");
-    callLine.textContent = "Live Call: " + p.label;
-    callLine.hidden = false;
-    callSheet.hidden = true;
-    addMsg("Live Call partner saved: " + p.label + ".\nLive voice calling connects in Phase 3, when the live engine link goes live — this front-end test build does not start a call yet. Your choice is saved and will be used the moment the link opens.", "sys");
-  });
-  callOpts.appendChild(b);
-});
-document.getElementById("liveVoiceBtn").addEventListener("click", function () {
-  callSheet.hidden = !callSheet.hidden;
-});
-document.getElementById("callCancel").addEventListener("click", function () {
-  callSheet.hidden = true;
-});
+  const label = PROVIDER_LABEL[mode] || mode;
+  setStatus(mode === "auto" || mode === "core" ? "is working…" : label + " سے جواب آ رہا ہے…", "working");
+  const typing = addMsg("···", "sys typing");
+  apiFetch("/chat", {
+    method: "POST",
+    body: JSON.stringify({ message: text, mode: mode, history: history.slice(-10) })
+  })
+    .then(function (r) {
+      return r.json().then(function (j) { return { ok: r.ok, status: r.status, j: j }; });
+    })
+    .then(function (res) {
+      typing.remove();
+      refreshIdleStatus();
+      if (!res.ok) {
+        addMsg("⚠️ Engine error: " + (res.j.error || ("HTTP " + res.status)) + "\nYour message was NOT answered — try again, or pick Auto in Agent Mode so the pool falls through to the next model.", "sys");
+        return;
+      }
+      noteServerTime(res.j.server_time);
+      history.push({ role: "user", text: text });
+      history.push({ role: "assistant", text: res.j.reply });
+      const meta = (PROVIDER_LABEL[res.j.provider_used] || res.j.provider_used) +
+        " · " + (res.j.latency_ms / 1000).toFixed(1) + "s" +
+        (res.j.server_time ? " · " + displayTime(res.j.server_time) : "");
+      addMsg(res.j.reply, "sys", null, meta);
+      speak(res.j.reply);
+      if (res.j.human_step) { addHumanStepCard(res.j.human_step); }
+    })
+    .catch(function () {
+      typing.remove();
+      engine.connected = false;
+      refreshIdleStatus();
+      pendingQueue.push({ text: text, mode: mode });
+      addMsg("⚠️ Engine offline — رابطہ ٹوٹ گیا۔ آپ کا پیغام قطار میں محفوظ ہے؛ لنک واپس آتے ہی یہی پیغام بھیجا جائے گا۔ کوئی جعلی جواب نہیں دیا گیا۔", "sys");
+    });
+}
+function flushQueue() {
+  if (!pendingQueue.length) return;
+  const items = pendingQueue.slice();
+  pendingQueue = [];
+  addMsg("📤 Sending " + items.length + " queued message(s)…", "sys");
+  (function next(i) {
+    if (i >= items.length) return;
+    runCommand(items[i].text, items[i].mode);
+    setTimeout(function () { next(i + 1); }, 400);
+  })(0);
+}
 
 /* ---------------- Agent Mode — model choice ---------------- */
 const AGENT_OPTIONS = [
-  { label: "Auto — All models combined", note: "best + fastest", rec: true, pool: -1 },
-  { label: "RAHEEM Core Engine", note: "our own built engine · bulletin 5m26s · video 19s", pool: 0 },
-  { label: "Gemini",     note: "primary",         pool: 1 },
-  { label: "OpenRouter", note: "free models",     pool: 2 },
-  { label: "Z.AI GLM",   note: "chat",            pool: 3 },
-  { label: "Ollama",     note: "local · on device", pool: 4 },
-  { label: "OpenCode",   note: "coding",          pool: 5 }
+  { label: "Auto — All models combined", note: "best + fastest", rec: true, mode: "auto" },
+  { label: "RAHEEM Core Engine", note: "our own built engine", mode: "core" },
+  { label: "Gemini",     note: "primary",         mode: "gemini" },
+  { label: "OpenRouter", note: "free models",     mode: "openrouter" },
+  { label: "Z.AI GLM",   note: "chat",            mode: "zai" },
+  { label: "Ollama",     note: "local · on the engine machine", mode: "ollama" },
+  { label: "OpenCode",   note: "coding agent",    mode: "opencode" }
 ];
-function showModelChoice() {
+function showModelChoice(text) {
   const d = addMsg("Agent Mode — who should run this command?", "sys");
   const box = document.createElement("div");
   box.className = "opts";
@@ -551,15 +759,135 @@ function showModelChoice() {
     b.addEventListener("click", function () {
       box.querySelectorAll(".opt").forEach(function (x) { x.disabled = true; });
       b.classList.add("picked");
-      if (o.pool >= 0) { selectedModel = o.pool; }
-      const chosen = o.rec ? "Auto — all models combined (best + fastest)" : o.label;
-      addMsg("Chosen: " + chosen + ".\nThis is the " + APP_NAME + " front-end test build — the live engine link arrives in Phase 3, so no live run starts here yet. Your command is held exactly as written, ready for the link.", "sys");
+      if (o.mode === "opencode") {
+        addMsg("OpenCode is the coding agent — it takes coding tasks, not chat. Your command goes to the Auto pool instead, so it still gets a real answer.", "sys");
+        runCommand(text, "auto");
+        return;
+      }
+      runCommand(text, o.mode);
     });
     box.appendChild(b);
   });
   d.appendChild(box);
   window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
 }
+
+/* ---------------- Human-step (Take Browser handoff) ----------------
+   Standing pattern: when a task reaches a step only the owner can
+   do (CAPTCHA, sign-in tap, payment confirmation), the agent says
+   so plainly, hands the session over, and resumes the SAME task
+   from the same point when the owner taps "done". */
+function addHumanStepCard(task) {
+  waitingHuman++;
+  refreshIdleStatus();
+  const card = document.createElement("div");
+  card.className = "human-card";
+  const t = document.createElement("div");
+  t.className = "hc-title";
+  t.textContent = "🖐 یہ قدم آپ کو کرنا ہوگا — براؤزر سنبھالیں";
+  const x = document.createElement("div");
+  x.className = "hc-text";
+  x.textContent = (task.title || "Owner step required") +
+    "\nیہ کام یہیں رکا ہے — آپ کا قدم مکمل ہوتے ہی یہی کام اسی جگہ سے آگے بڑھے گا، دوبارہ شروع نہیں ہوگا۔";
+  const btns = document.createElement("div");
+  btns.className = "hc-btns";
+  const open = document.createElement("a");
+  open.className = "hc-btn";
+  open.textContent = "🌐 Take Browser";
+  open.href = task.url || "#";
+  open.target = "_blank";
+  open.rel = "noopener";
+  const done = document.createElement("button");
+  done.className = "hc-btn done-btn";
+  done.textContent = "✅ میں نے کر دیا — آگے بڑھیں";
+  done.addEventListener("click", function () {
+    done.disabled = true;
+    open.style.pointerEvents = "none";
+    const finish = function () {
+      waitingHuman = Math.max(0, waitingHuman - 1);
+      card.classList.add("done");
+      done.textContent = "✅ مکمل — کام آگے بڑھ رہا ہے";
+      refreshIdleStatus();
+      addMsg("شکریہ — کام وہیں سے آگے بڑھ رہا ہے جہاں رکا تھا۔", "sys");
+    };
+    if (engine.connected && task.id) {
+      apiFetch("/human-step/resume", { method: "POST", body: JSON.stringify({ task_id: task.id }) })
+        .then(finish).catch(finish);
+    } else { finish(); }
+  });
+  btns.appendChild(open);
+  btns.appendChild(done);
+  card.appendChild(t);
+  card.appendChild(x);
+  card.appendChild(btns);
+  messages.appendChild(card);
+  window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+  return card;
+}
+document.getElementById("humanDemoBtn").addEventListener("click", function () {
+  document.getElementById("menuDrop").hidden = true;
+  const demo = { title: "مثال: Google sign-in — سائن اِن والا قدم صرف مالک کر سکتا ہے", url: "https://accounts.google.com" };
+  if (!engine.connected) { addHumanStepCard(demo); return; }
+  apiFetch("/human-step", { method: "POST", body: JSON.stringify(demo) })
+    .then(function (r) { return r.json(); })
+    .then(function (j) { addHumanStepCard(j.task); })
+    .catch(function () { addHumanStepCard(demo); });
+});
+
+/* ---------------- Live Call (partner choice + voice mode) ---------------- */
+const CALL_PARTNERS = [
+  { label: "Super Model (Auto)", note: "سب ماڈلز کی مشترکہ طاقت", rec: true, bolt: true },
+  { label: "Gemini", note: "primary" },
+  { label: "Muse", note: "long-form" },
+  { label: "RAHEEM Core Engine", note: "our own built engine" }
+];
+const callSheet = document.getElementById("callSheet");
+const callOpts = document.getElementById("callOpts");
+CALL_PARTNERS.forEach(function (p) {
+  const b = document.createElement("button");
+  b.className = "call-opt" + (p.rec ? " rec picked" : "");
+  if (p.bolt) {
+    const bolt = document.createElement("span");
+    bolt.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="#FFD45A" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>';
+    b.appendChild(bolt);
+  }
+  const name = document.createElement("span");
+  name.textContent = p.label;
+  const note = document.createElement("small");
+  note.textContent = p.note;
+  b.appendChild(name);
+  b.appendChild(note);
+  if (p.rec) {
+    const tag = document.createElement("span");
+    tag.className = "tag";
+    tag.textContent = "Recommended";
+    b.appendChild(tag);
+  }
+  b.addEventListener("click", function () {
+    callPartner = p.label;
+    callOpts.querySelectorAll(".call-opt").forEach(function (x) { x.classList.remove("picked"); });
+    b.classList.add("picked");
+    callSheet.hidden = true;
+    if (!voiceReplies) {
+      voiceReplies = true;
+      document.getElementById("voiceTgl").checked = true;
+    }
+    setStatus("Live Call: " + p.label + " — voice mode", "");
+    addMsg("📞 Live Call partner: " + p.label + " — voice mode is ON: speak with the mic, and replies are read aloud.\nHonest note: full live calling (a real two-way call) completes with the laptop fortress phase — tonight, voice mode runs through this chat: your voice in, the chosen model's answer spoken back.", "sys");
+    input.focus();
+  });
+  callOpts.appendChild(b);
+});
+document.getElementById("liveVoiceBtn").addEventListener("click", function () {
+  callSheet.hidden = !callSheet.hidden;
+});
+document.getElementById("callCancel").addEventListener("click", function () {
+  callSheet.hidden = true;
+});
+
+/* ---------------- Welcome ---------------- */
+addMsg("Welcome to " + APP_NAME + " — your AI assistant and agent.\n\n🔗 Phase 3 is built: this app now talks to the real engine. Open the ☰ menu → Engine Link, paste the endpoint + your access token once (they stay only in this page's memory), tap Connect — then every command gets a real answer from the model pool: Gemini, OpenRouter, Z.AI, local Ollama, with fall-through.\n\nReplies start in Urdu and auto-match the language you write in. Turn on Agent Mode to choose which model runs each command.", "sys");
+refreshIdleStatus();
 </script>
 </body>
 </html>
