@@ -52,6 +52,14 @@
     background:linear-gradient(180deg,var(--gold2),var(--gold))}
   .agent-state{font-size:11px;font-weight:700;color:#8FA8D8;min-width:26px;text-align:left}
   .agent-state.on{color:var(--gold2)}
+  .lang-row{display:flex;justify-content:center;margin-top:10px}
+  .lang-wrap{display:flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;
+    background:rgba(6,19,45,.65);border:1px solid var(--line-cyan)}
+  .lang-wrap svg{width:15px;height:15px;flex:none}
+  .lang-wrap select{background:transparent;border:none;outline:none;color:var(--text);
+    font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;max-width:180px}
+  .lang-wrap select option{background:#06132D;color:#D9E8FF}
+  .lang-note{text-align:center;font-size:10.5px;color:#63779F;margin-top:6px;letter-spacing:.3px;padding:0 8px}
 
   /* ---------- Panels ---------- */
   .panel{
@@ -173,6 +181,31 @@
       </label>
       <span class="agent-state" id="agentState">OFF</span>
     </div>
+    <div class="lang-row">
+      <label class="lang-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#00CFFF" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg>
+        <select id="langSel" aria-label="Language">
+          <option value="ur" data-name="Urdu" selected>اردو · Urdu</option>
+          <option value="en" data-name="English">English</option>
+          <option value="hi" data-name="Hindi">हिन्दी · Hindi</option>
+          <option value="sd" data-name="Sindhi">سنڌي · Sindhi</option>
+          <option value="pa" data-name="Punjabi">ਪੰਜਾਬੀ · Punjabi</option>
+          <option value="ar" data-name="Arabic">العربية · Arabic</option>
+          <option value="fa" data-name="Persian">فارسی · Persian</option>
+          <option value="tr" data-name="Turkish">Türkçe · Turkish</option>
+          <option value="bn" data-name="Bengali">বাংলা · Bengali</option>
+          <option value="ps" data-name="Pashto">پښتو · Pashto</option>
+          <option value="skr" data-name="Saraiki">سرائیکی · Saraiki</option>
+          <option value="es" data-name="Spanish">Español · Spanish</option>
+          <option value="fr" data-name="French">Français · French</option>
+          <option value="de" data-name="German">Deutsch · German</option>
+          <option value="ru" data-name="Russian">Русский · Russian</option>
+          <option value="zh" data-name="Chinese">中文 · Chinese</option>
+          <option value="ja" data-name="Japanese">日本語 · Japanese</option>
+        </select>
+      </label>
+    </div>
+    <p class="lang-note" id="langNote"></p>
   </header>
 
   <section class="panel">
@@ -250,6 +283,7 @@ const APP_NAME = "RAHEEM NEXUS";
 
 /* ---------------- Model pool (real registered pool) ---------------- */
 const POOL = [
+  { name: "RAHEEM Core Engine", note: "Our own · bulletin 5m26s · video 19s", status: "g" },
   { name: "Gemini ×6",    note: "Primary",        status: "g" },
   { name: "OpenRouter",   note: "Free models",    status: "g" },
   { name: "Z.AI GLM",     note: "Chat",           status: "g" },
@@ -282,6 +316,15 @@ const agentState = document.getElementById("agentState");
 agentMode.addEventListener("change", function () {
   agentState.textContent = agentMode.checked ? "ON" : "OFF";
   agentState.classList.toggle("on", agentMode.checked);
+});
+
+/* ---------------- Language (front-end state; Urdu first) ---------------- */
+const langSel = document.getElementById("langSel");
+let replyLang = "Urdu";
+document.getElementById("langNote").textContent =
+  "Replies start in Urdu. Write or ask in any other language and " + APP_NAME + " answers in that language automatically.";
+langSel.addEventListener("change", function () {
+  replyLang = langSel.options[langSel.selectedIndex].dataset.name;
 });
 
 /* ---------------- Messages ---------------- */
@@ -409,7 +452,7 @@ function send() {
   setTimeout(function () {
     typing.remove();
     if (agentMode.checked) { showModelChoice(); return; }
-    let reply = "Command received. This is the " + APP_NAME + " front-end test build — the interface is live, and the live engine link arrives in Phase 3. No live AI answer is faked here.\n\nSelected model: " + model + " (selection is interface state in this build).";
+    let reply = "Command received. This is the " + APP_NAME + " front-end test build — the interface is live, and the live engine link arrives in Phase 3. No live AI answer is faked here.\n\nSelected model: " + model + " · Language: " + replyLang + " (selections are interface state in this build; replies auto-match the language you write in).";
     if (sentAtts.length) {
       reply += "\nAttachments noted on this device only — nothing was uploaded.";
     }
@@ -429,11 +472,12 @@ document.getElementById("liveVideoBtn").addEventListener("click", function () {
 /* ---------------- Agent Mode — model choice ---------------- */
 const AGENT_OPTIONS = [
   { label: "Auto — All models combined", note: "best + fastest", rec: true, pool: -1 },
-  { label: "Gemini",     note: "primary",         pool: 0 },
-  { label: "OpenRouter", note: "free models",     pool: 1 },
-  { label: "Z.AI GLM",   note: "chat",            pool: 2 },
-  { label: "Ollama",     note: "local · on device", pool: 3 },
-  { label: "OpenCode",   note: "coding",          pool: 4 }
+  { label: "RAHEEM Core Engine", note: "our own built engine · bulletin 5m26s · video 19s", pool: 0 },
+  { label: "Gemini",     note: "primary",         pool: 1 },
+  { label: "OpenRouter", note: "free models",     pool: 2 },
+  { label: "Z.AI GLM",   note: "chat",            pool: 3 },
+  { label: "Ollama",     note: "local · on device", pool: 4 },
+  { label: "OpenCode",   note: "coding",          pool: 5 }
 ];
 function showModelChoice() {
   const d = addMsg("Agent Mode — who should run this command?", "sys");
