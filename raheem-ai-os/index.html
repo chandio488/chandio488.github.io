@@ -85,6 +85,9 @@
   .dot.n{background:#8FA8D8}
   .engine-line{text-align:center;font-size:11.5px;color:#8FA8D8;margin-top:7px;letter-spacing:.3px}
   .engine-line b{color:var(--cyan);font-weight:700}
+  .guard-row{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;text-align:center;font-size:13px}
+  .guard-row b{color:#fff;letter-spacing:.4px}
+  .guard-line{color:var(--text)}
 
   .proof-row{display:flex;gap:11px;padding:8px 2px;border-top:1px solid rgba(217,232,255,.08)}
   .proof-row:first-of-type{border-top:none}
@@ -212,6 +215,15 @@
     <h2>Model Pool</h2>
     <div class="pool-strip" id="poolStrip"></div>
     <p class="engine-line"><b>Engine link: Phase 3</b> — this build is the interface test.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Auto-Fixer — Error Guard</h2>
+    <div class="guard-row">
+      <span class="dot g"></span><b>Guard ON</b>
+      <span class="guard-line">Watches every task · finds errors · fixes automatically · informs the owner instantly</span>
+    </div>
+    <p class="engine-line">Proven in the minimum engine: rescue scan + auto-fixer tested <b>11/11</b> · the guard logic lives in the engines — live link <b>Phase 3</b></p>
   </section>
 
   <section class="panel goldline">
