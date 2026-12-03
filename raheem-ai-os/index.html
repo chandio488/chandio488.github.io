@@ -28,9 +28,26 @@
 
   /* ---------- Header ---------- */
   header{
-    position:sticky;top:0;z-index:20;text-align:center;padding:16px 4px 12px;
+    position:sticky;top:0;z-index:20;text-align:center;padding:10px 4px 12px;
     background:linear-gradient(180deg, rgba(6,19,45,.96) 70%, rgba(6,19,45,0));
   }
+  .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px}
+  .menu-wrap{position:relative}
+  .menu-drop{
+    position:absolute;top:50px;left:0;width:238px;text-align:left;z-index:40;
+    background:linear-gradient(160deg, var(--card), var(--card2));
+    border:1px solid var(--line-cyan);border-radius:16px;padding:13px 14px;
+    box-shadow:0 14px 34px rgba(0,0,0,.5), 0 0 18px rgba(0,110,255,.12);
+  }
+  .menu-drop[hidden]{display:none}
+  .menu-title{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gold2);margin-bottom:9px}
+  .lang-wrap{display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;width:100%;
+    background:rgba(6,19,45,.65);border:1px solid var(--line-cyan)}
+  .lang-wrap svg{width:15px;height:15px;flex:none}
+  .lang-wrap select{background:transparent;border:none;outline:none;color:var(--text);flex:1;min-width:0;
+    font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+  .lang-wrap select option{background:#06132D;color:#D9E8FF}
+  .lang-note{font-size:10.5px;color:#63779F;margin-top:8px;letter-spacing:.3px;line-height:1.45}
   .crown{width:40px;height:30px;margin:0 auto 2px;display:block;filter:drop-shadow(0 2px 8px rgba(245,184,0,.45))}
   h1{
     font-size:27px;font-weight:800;letter-spacing:2.5px;line-height:1.1;
@@ -52,59 +69,14 @@
     background:linear-gradient(180deg,var(--gold2),var(--gold))}
   .agent-state{font-size:11px;font-weight:700;color:#8FA8D8;min-width:26px;text-align:left}
   .agent-state.on{color:var(--gold2)}
-  .lang-row{display:flex;justify-content:center;margin-top:10px}
-  .lang-wrap{display:flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;
-    background:rgba(6,19,45,.65);border:1px solid var(--line-cyan)}
-  .lang-wrap svg{width:15px;height:15px;flex:none}
-  .lang-wrap select{background:transparent;border:none;outline:none;color:var(--text);
-    font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;max-width:180px}
-  .lang-wrap select option{background:#06132D;color:#D9E8FF}
-  .lang-note{text-align:center;font-size:10.5px;color:#63779F;margin-top:6px;letter-spacing:.3px;padding:0 8px}
 
-  /* ---------- Panels ---------- */
-  .panel{
-    background:linear-gradient(160deg, var(--card), var(--card2));
-    border:1px solid var(--line-cyan);border-radius:20px;padding:14px 15px;margin-top:12px;
-    box-shadow:0 8px 28px rgba(0,0,0,.35), 0 0 18px rgba(0,110,255,.10), inset 0 1px 0 rgba(255,255,255,.06);
-  }
-  .panel.goldline{border-color:var(--line-gold)}
-  .panel h2{font-size:12px;font-weight:700;letter-spacing:2.2px;text-transform:uppercase;color:var(--gold2);
-    text-align:center;margin-bottom:11px}
-  .pool-strip{display:flex;gap:8px;overflow-x:auto;padding:2px 1px 6px;scrollbar-width:none}
-  .pool-strip::-webkit-scrollbar{display:none}
-  .chip{
-    flex:none;display:flex;align-items:center;gap:7px;padding:8px 13px;border-radius:999px;cursor:pointer;
-    background:rgba(6,19,45,.65);border:1px solid rgba(0,207,255,.22);color:var(--text);
-    font-size:12.5px;font-weight:600;transition:.2s;user-select:none;
-  }
-  .chip small{font-weight:500;color:#8FA8D8;font-size:11px}
-  .chip.sel{border-color:var(--gold);background:rgba(245,184,0,.13);box-shadow:0 0 12px rgba(245,184,0,.30);color:#fff}
-  .dot{width:8px;height:8px;border-radius:50%;flex:none}
-  .dot.g{background:#2EEA7B;box-shadow:0 0 7px #2EEA7B}
-  .dot.r{background:#FF5A5A;box-shadow:0 0 7px #FF5A5A}
-  .dot.n{background:#8FA8D8}
-  .engine-line{text-align:center;font-size:11.5px;color:#8FA8D8;margin-top:7px;letter-spacing:.3px}
-  .engine-line b{color:var(--cyan);font-weight:700}
-  .guard-row{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;text-align:center;font-size:13px}
-  .guard-row b{color:#fff;letter-spacing:.4px}
-  .guard-line{color:var(--text)}
-
-  .proof-row{display:flex;gap:11px;padding:8px 2px;border-top:1px solid rgba(217,232,255,.08)}
-  .proof-row:first-of-type{border-top:none}
-  .proof-ic{flex:none;width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;
-    background:rgba(0,110,255,.16);border:1px solid rgba(0,207,255,.30)}
-  .proof-ic svg{width:18px;height:18px}
-  .proof-row h3{font-size:13.5px;font-weight:700;color:#fff;letter-spacing:.2px}
-  .proof-row p{font-size:12.5px;line-height:1.45;color:var(--text);margin-top:1px}
-  .proof-row p b{color:var(--gold2)}
-
-  /* ---------- Messages ---------- */
-  #messages{flex:1;padding:16px 2px 10px;display:flex;flex-direction:column;gap:10px}
-  .msg{max-width:88%;padding:11px 14px;border-radius:18px;font-size:14.5px;line-height:1.5;white-space:pre-wrap;word-wrap:break-word}
-  .msg.sys{align-self:flex-start;background:linear-gradient(160deg, rgba(9,45,105,.75), rgba(6,19,45,.85));
-    border:1px solid var(--line-cyan);border-bottom-left-radius:6px}
-  .msg.me{align-self:flex-end;background:linear-gradient(160deg, rgba(0,110,255,.35), rgba(9,45,105,.75));
-    border:1px solid rgba(0,207,255,.35);border-bottom-right-radius:6px;color:#fff}
+  /* ---------- Messages (clean, open conversation) ---------- */
+  #messages{flex:1;padding:18px 2px 12px;display:flex;flex-direction:column;gap:16px}
+  .msg{font-size:15px;line-height:1.6;white-space:pre-wrap;word-wrap:break-word}
+  .msg.sys{align-self:stretch;color:var(--text);padding:0 2px}
+  .msg.me{align-self:flex-end;max-width:85%;padding:10px 15px;border-radius:20px;border-bottom-right-radius:6px;
+    background:linear-gradient(160deg, rgba(0,110,255,.32), rgba(9,45,105,.7));
+    border:1px solid rgba(0,207,255,.30);color:#fff}
   .msg .att{display:block;margin-top:6px;font-size:12px;color:var(--gold2)}
   .msg.typing{color:#8FA8D8;letter-spacing:3px}
 
@@ -118,11 +90,22 @@
   .fchip small{color:#8FA8D8;font-weight:500}
   .fchip button{border:none;cursor:pointer;width:19px;height:19px;border-radius:50%;flex:none;
     background:rgba(245,184,0,.25);color:var(--gold2);font-size:13px;line-height:1;font-weight:700}
+  .sheet{display:flex;flex-direction:column;gap:4px;margin-bottom:8px;padding:7px;
+    background:linear-gradient(160deg, var(--card), var(--card2));
+    border:1px solid var(--line-cyan);border-radius:18px;
+    box-shadow:0 12px 30px rgba(0,0,0,.45), 0 0 18px rgba(0,110,255,.12)}
+  .sheet[hidden]{display:none}
+  .sheet-row{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:11px 12px;
+    border-radius:12px;border:1px solid transparent;background:transparent;color:var(--text);
+    font:inherit;font-size:14.5px;font-weight:600;cursor:pointer;transition:.15s}
+  .sheet-row svg{width:19px;height:19px;flex:none}
+  .sheet-row small{color:#8FA8D8;font-weight:500;font-size:12px;margin-left:auto}
+  .sheet-row:active{background:rgba(0,110,255,.16)}
   .bar{display:flex;align-items:flex-end;gap:7px;background:linear-gradient(160deg, var(--card), var(--card2));
     border:1px solid var(--line-cyan);border-radius:24px;padding:8px;
     box-shadow:0 10px 30px rgba(0,0,0,.45), 0 0 18px rgba(0,110,255,.12)}
   .icon-btn{flex:none;width:42px;height:42px;border-radius:50%;border:1px solid rgba(0,207,255,.30);
-    background:rgba(0,110,255,.14);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s}
+    background:rgba(0,110,255,.14);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s;color:var(--cyan)}
   .icon-btn svg{width:20px;height:20px}
   .icon-btn:active{transform:scale(.93)}
   .icon-btn.off{opacity:.38}
@@ -138,16 +121,7 @@
   .send:active{transform:scale(.95)}
   .hint{text-align:center;font-size:10.5px;color:#63779F;margin-top:7px;letter-spacing:.4px}
 
-  /* ---------- Live quick actions ---------- */
-  .live-row{display:flex;gap:8px;justify-content:center;margin-bottom:8px}
-  .live-pill{display:flex;align-items:center;gap:7px;padding:7px 14px;border-radius:999px;cursor:pointer;
-    background:rgba(6,19,45,.65);border:1px solid var(--line-gold);color:var(--text);
-    font-size:11.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;transition:.2s}
-  .live-pill svg{width:15px;height:15px;flex:none}
-  .live-pill:active{transform:scale(.95)}
-  .live-dot{width:7px;height:7px;border-radius:50%;background:#FF5A5A;box-shadow:0 0 7px #FF5A5A;flex:none}
-
-  /* ---------- Agent Mode model choice ---------- */
+  /* ---------- Agent Mode model choice (in-chat step) ---------- */
   .opts{display:flex;flex-direction:column;gap:7px;margin-top:10px}
   .opt{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:9px 12px;border-radius:14px;cursor:pointer;
     background:rgba(6,19,45,.65);border:1px solid rgba(0,207,255,.22);color:var(--text);
@@ -168,6 +142,42 @@
 <div class="app">
 
   <header>
+    <div class="topbar">
+      <div class="menu-wrap">
+        <button class="icon-btn" id="menuBtn" title="Menu" aria-label="Menu" aria-haspopup="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#00CFFF" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div class="menu-drop" id="menuDrop" hidden>
+          <p class="menu-title">Language</p>
+          <label class="lang-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#00CFFF" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg>
+            <select id="langSel" aria-label="Language">
+              <option value="ur" data-name="Urdu" selected>اردو · Urdu</option>
+              <option value="en" data-name="English">English</option>
+              <option value="hi" data-name="Hindi">हिन्दी · Hindi</option>
+              <option value="sd" data-name="Sindhi">سنڌي · Sindhi</option>
+              <option value="pa" data-name="Punjabi">ਪੰਜਾਬੀ · Punjabi</option>
+              <option value="ar" data-name="Arabic">العربية · Arabic</option>
+              <option value="fa" data-name="Persian">فارسی · Persian</option>
+              <option value="tr" data-name="Turkish">Türkçe · Turkish</option>
+              <option value="bn" data-name="Bengali">বাংলা · Bengali</option>
+              <option value="ps" data-name="Pashto">پښتو · Pashto</option>
+              <option value="skr" data-name="Saraiki">سرائیکی · Saraiki</option>
+              <option value="es" data-name="Spanish">Español · Spanish</option>
+              <option value="fr" data-name="French">Français · French</option>
+              <option value="de" data-name="German">Deutsch · German</option>
+              <option value="ru" data-name="Russian">Русский · Russian</option>
+              <option value="zh" data-name="Chinese">中文 · Chinese</option>
+              <option value="ja" data-name="Japanese">日本語 · Japanese</option>
+            </select>
+          </label>
+          <p class="lang-note" id="langNote"></p>
+        </div>
+      </div>
+      <button class="icon-btn" id="liveVoiceBtn" title="Live Voice" aria-label="Live Voice">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#00CFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>
+      </button>
+    </div>
     <svg class="crown" viewBox="0 0 48 34" aria-hidden="true">
       <path d="M4 26 L2 10 L14 18 L24 4 L34 18 L46 10 L44 26 Z" fill="none" stroke="#F5B800" stroke-width="2.4" stroke-linejoin="round"/>
       <rect x="4" y="27" width="40" height="3.6" rx="1.8" fill="#F5B800"/>
@@ -184,104 +194,45 @@
       </label>
       <span class="agent-state" id="agentState">OFF</span>
     </div>
-    <div class="lang-row">
-      <label class="lang-wrap">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#00CFFF" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg>
-        <select id="langSel" aria-label="Language">
-          <option value="ur" data-name="Urdu" selected>اردو · Urdu</option>
-          <option value="en" data-name="English">English</option>
-          <option value="hi" data-name="Hindi">हिन्दी · Hindi</option>
-          <option value="sd" data-name="Sindhi">سنڌي · Sindhi</option>
-          <option value="pa" data-name="Punjabi">ਪੰਜਾਬੀ · Punjabi</option>
-          <option value="ar" data-name="Arabic">العربية · Arabic</option>
-          <option value="fa" data-name="Persian">فارسی · Persian</option>
-          <option value="tr" data-name="Turkish">Türkçe · Turkish</option>
-          <option value="bn" data-name="Bengali">বাংলা · Bengali</option>
-          <option value="ps" data-name="Pashto">پښتو · Pashto</option>
-          <option value="skr" data-name="Saraiki">سرائیکی · Saraiki</option>
-          <option value="es" data-name="Spanish">Español · Spanish</option>
-          <option value="fr" data-name="French">Français · French</option>
-          <option value="de" data-name="German">Deutsch · German</option>
-          <option value="ru" data-name="Russian">Русский · Russian</option>
-          <option value="zh" data-name="Chinese">中文 · Chinese</option>
-          <option value="ja" data-name="Japanese">日本語 · Japanese</option>
-        </select>
-      </label>
-    </div>
-    <p class="lang-note" id="langNote"></p>
   </header>
-
-  <section class="panel">
-    <h2>Model Pool</h2>
-    <div class="pool-strip" id="poolStrip"></div>
-    <p class="engine-line"><b>Engine link: Phase 3</b> — this build is the interface test.</p>
-  </section>
-
-  <section class="panel">
-    <h2>Auto-Fixer — Error Guard</h2>
-    <div class="guard-row">
-      <span class="dot g"></span><b>Guard ON</b>
-      <span class="guard-line">Watches every task · finds errors · fixes automatically · informs the owner instantly</span>
-    </div>
-    <p class="engine-line">Proven in the minimum engine: rescue scan + auto-fixer tested <b>11/11</b> · the guard logic lives in the engines — live link <b>Phase 3</b></p>
-  </section>
-
-  <section class="panel goldline">
-    <h2>Today's Engine Proof · 3 Dec 2026</h2>
-    <div class="proof-row">
-      <div class="proof-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#00CFFF" stroke-width="2" stroke-linecap="round"><path d="M4 10v4h3l5 4V6l-5 4H4z" fill="#00CFFF" stroke="none"/><path d="M15 9a4 4 0 0 1 0 6M18 7a7 7 0 0 1 0 10"/></svg></div>
-      <div><h3>Engine Bulletin</h3><p>Full test bulletin produced by the engine itself — <b>5m 26s</b> total · voice stage <b>1m 59s</b> · all quality gates <b>PASS</b></p></div>
-    </div>
-    <div class="proof-row">
-      <div class="proof-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#00CFFF" stroke-width="2" stroke-linecap="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg></div>
-      <div><h3>Video Enhance by Engine</h3><p>Engine enhanced a video <b>864×496 → 1920×1102</b> in <b>19 seconds</b>, end to end</p></div>
-    </div>
-    <div class="proof-row">
-      <div class="proof-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#00CFFF" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg></div>
-      <div><h3>Gateway — Bifrost v2.7.0</h3><p>Staging <b>live</b> on localhost · admin auth <b>ON</b> · zero real keys connected</p></div>
-    </div>
-    <div class="proof-row">
-      <div class="proof-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#00CFFF" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></div>
-      <div><h3>Groq 403 — Diagnosed</h3><p>Cloudflare edge block (error 1010) — the API key is <b>NOT dead</b>; requests never reached Groq</p></div>
-    </div>
-  </section>
 
   <main id="messages" aria-live="polite"></main>
 
   <footer class="composer">
     <div id="chips"></div>
-    <div class="live-row">
-      <button class="live-pill" id="liveVoiceBtn" title="Live Voice" aria-label="Live Voice">
-        <span class="live-dot"></span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="#00CFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>
-        Live Voice
+    <div class="sheet" id="attachSheet" hidden>
+      <button class="sheet-row" id="photoBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#00CFFF" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M3 17l5-4 4 3 3-2 6 5"/></svg>
+        Photo <small>image</small>
       </button>
-      <button class="live-pill" id="liveVideoBtn" title="Live Video" aria-label="Live Video">
-        <span class="live-dot"></span>
+      <button class="sheet-row" id="videoBtn">
         <svg viewBox="0 0 24 24" fill="none" stroke="#00CFFF" stroke-width="2" stroke-linecap="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>
-        Live Video
+        Video <small>video file</small>
+      </button>
+      <button class="sheet-row" id="docBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#00CFFF" stroke-width="2" stroke-linecap="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>
+        Document <small>PDF, Office, text</small>
+      </button>
+      <button class="sheet-row" id="htmlBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#00CFFF" stroke-width="2" stroke-linecap="round"><path d="M8 6l-5 6 5 6M16 6l5 6-5 6"/></svg>
+        HTML file <small>.html</small>
       </button>
     </div>
     <div class="bar">
+      <button class="icon-btn" id="plusBtn" title="Attach" aria-label="Attach a file">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#00CFFF" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <textarea id="input" rows="1" placeholder="Type a command…"></textarea>
       <button class="icon-btn" id="micBtn" title="Voice command" aria-label="Voice command">
         <svg viewBox="0 0 24 24" fill="none" stroke="#00CFFF" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
       </button>
-      <button class="icon-btn" id="photoBtn" title="Photo" aria-label="Photo">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#00CFFF" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M3 17l5-4 4 3 3-2 6 5"/></svg>
-      </button>
-      <button class="icon-btn" id="docBtn" title="Document" aria-label="Document">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#00CFFF" stroke-width="2" stroke-linecap="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>
-      </button>
-      <button class="icon-btn" id="videoBtn" title="Video" aria-label="Video">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#00CFFF" stroke-width="2" stroke-linecap="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>
-      </button>
-      <textarea id="input" rows="1" placeholder="Type a command…"></textarea>
       <button class="send" id="sendBtn">Send</button>
     </div>
     <p class="hint">Front-end test build · attachments stay on this device · nothing is uploaded</p>
     <input type="file" id="photoFile" accept="image/*" hidden>
-    <input type="file" id="docFile" accept=".pdf,.doc,.docx,.txt,.md,.csv,.xls,.xlsx,.ppt,.pptx,.zip" hidden>
     <input type="file" id="videoFile" accept="video/*" hidden>
+    <input type="file" id="docFile" accept=".pdf,.doc,.docx,.txt,.md,.csv,.xls,.xlsx,.ppt,.pptx,.zip" hidden>
+    <input type="file" id="htmlFile" accept=".html,.htm,text/html" hidden>
   </footer>
 </div>
 
@@ -293,7 +244,7 @@
    ================================================================ */
 const APP_NAME = "RAHEEM NEXUS";
 
-/* ---------------- Model pool (real registered pool) ---------------- */
+/* ---------------- Model pool (real registered pool; interface state) ---------------- */
 const POOL = [
   { name: "RAHEEM Core Engine", note: "Our own · bulletin 5m26s · video 19s", status: "g" },
   { name: "Gemini ×6",    note: "Primary",        status: "g" },
@@ -305,20 +256,6 @@ const POOL = [
 ];
 let selectedModel = 0;
 
-const poolStrip = document.getElementById("poolStrip");
-POOL.forEach(function (m, i) {
-  const el = document.createElement("div");
-  el.className = "chip" + (i === selectedModel ? " sel" : "");
-  el.innerHTML = '<span class="dot ' + m.status + '"></span>' + m.name + ' <small>' + m.note + '</small>';
-  el.addEventListener("click", function () {
-    selectedModel = i;
-    poolStrip.querySelectorAll(".chip").forEach(function (c, j) {
-      c.classList.toggle("sel", j === selectedModel);
-    });
-  });
-  poolStrip.appendChild(el);
-});
-
 /* ---------------- Header ---------------- */
 document.getElementById("appName").textContent = APP_NAME;
 document.title = APP_NAME;
@@ -329,6 +266,16 @@ agentMode.addEventListener("change", function () {
   agentState.textContent = agentMode.checked ? "ON" : "OFF";
   agentState.classList.toggle("on", agentMode.checked);
 });
+
+/* ---------------- Corner menu (language lives here, off the main screen) ---------------- */
+const menuBtn = document.getElementById("menuBtn");
+const menuDrop = document.getElementById("menuDrop");
+menuBtn.addEventListener("click", function (e) {
+  e.stopPropagation();
+  menuDrop.hidden = !menuDrop.hidden;
+});
+menuDrop.addEventListener("click", function (e) { e.stopPropagation(); });
+document.addEventListener("click", function () { menuDrop.hidden = true; });
 
 /* ---------------- Language (front-end state; Urdu first) ---------------- */
 const langSel = document.getElementById("langSel");
@@ -363,7 +310,7 @@ function fmtSize(b) {
   return (b / 1048576).toFixed(1) + " MB";
 }
 
-addMsg("Welcome to " + APP_NAME + ". This is the front-end test build — the command screen you will use every day. Type a command, speak it, or attach a photo, document or video. The engine behind this screen is already proven (see Today's Engine Proof above); the live engine link arrives in Phase 3.", "sys");
+addMsg("Welcome to " + APP_NAME + " — your AI assistant and agent. Type a command, speak it, or tap + to attach a photo, video, document or HTML file. Turn on Agent Mode and the system asks which engine should run your command.\n\nThis is the front-end test build: the interface is live, and the live engine link arrives in Phase 3 — no AI answers are faked here.", "sys");
 
 /* ---------------- Attachments (front-end only, never uploaded) ---------------- */
 let attachments = [];
@@ -400,8 +347,19 @@ function wirePicker(btnId, fileId) {
   });
 }
 wirePicker("photoBtn", "photoFile");
-wirePicker("docBtn", "docFile");
 wirePicker("videoBtn", "videoFile");
+wirePicker("docBtn", "docFile");
+wirePicker("htmlBtn", "htmlFile");
+
+/* ---------------- Attach sheet (the + button) ---------------- */
+const plusBtn = document.getElementById("plusBtn");
+const attachSheet = document.getElementById("attachSheet");
+plusBtn.addEventListener("click", function () {
+  attachSheet.hidden = !attachSheet.hidden;
+});
+attachSheet.querySelectorAll(".sheet-row").forEach(function (row) {
+  row.addEventListener("click", function () { attachSheet.hidden = true; });
+});
 
 /* ---------------- Voice input (browser speech recognition) ---------------- */
 const micBtn = document.getElementById("micBtn");
@@ -458,6 +416,7 @@ function send() {
   autoGrow();
   attachments = [];
   renderChips();
+  attachSheet.hidden = true;
 
   const typing = addMsg("···", "sys typing");
   const model = POOL[selectedModel].name;
@@ -473,12 +432,9 @@ function send() {
   }, 650);
 }
 
-/* ---------------- Live Voice / Live Video (Phase 3) ---------------- */
+/* ---------------- Live Voice (top corner; Phase 3) ---------------- */
 document.getElementById("liveVoiceBtn").addEventListener("click", function () {
   addMsg("Live Voice arrives with the Phase 3 live engine link — talk to " + APP_NAME + " in real time, like a call. This front-end test build does not start a live call yet; the button is in its final place, ready for the link.", "sys");
-});
-document.getElementById("liveVideoBtn").addEventListener("click", function () {
-  addMsg("Live Video arrives with the Phase 3 live engine link — show the engine anything on camera and it will see it and explain it live. This front-end test build does not open a live camera feed yet; the button is in its final place, ready for the link.", "sys");
 });
 
 /* ---------------- Agent Mode — model choice ---------------- */
@@ -519,12 +475,7 @@ function showModelChoice() {
     b.addEventListener("click", function () {
       box.querySelectorAll(".opt").forEach(function (x) { x.disabled = true; });
       b.classList.add("picked");
-      if (o.pool >= 0) {
-        selectedModel = o.pool;
-        poolStrip.querySelectorAll(".chip").forEach(function (c, j) {
-          c.classList.toggle("sel", j === selectedModel);
-        });
-      }
+      if (o.pool >= 0) { selectedModel = o.pool; }
       const chosen = o.rec ? "Auto — all models combined (best + fastest)" : o.label;
       addMsg("Chosen: " + chosen + ".\nThis is the " + APP_NAME + " front-end test build — the live engine link arrives in Phase 3, so no live run starts here yet. Your command is held exactly as written, ready for the link.", "sys");
     });
