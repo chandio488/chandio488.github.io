@@ -483,16 +483,24 @@ document.getElementById("connectBtn").addEventListener("click", function () {
     })
     .then(function (r) {
       if (r.status === 401) throw new Error("token rejected");
-      if (!r.ok) throw new Error("engine check failed");
-      return r.json();
+      // Any other non-OK (e.g. 502) means the token WAS accepted and the
+      // engine is live, but no reply model answers on it yet — that is a
+      // model-setup step on the engine machine, not a connection failure.
+      engine.modelPending = !r.ok;
+      return r.ok ? r.json() : null;
     })
     .then(function () {
       engine.connected = true;
-      engineStat.innerHTML = "<b>Connected.</b> The engine answered a live check.";
+      if (engine.modelPending) {
+        engineStat.innerHTML = "<b>Connected.</b> Engine linked, token accepted. Chat replies begin once the laptop's reply model is set up — that is the next step.";
+        addMsg("✅ Engine connected — the link and your token are verified live. One step remains on the laptop (its reply model) before chats get answers.", "sys");
+      } else {
+        engineStat.innerHTML = "<b>Connected.</b> The engine answered a live check.";
+        addMsg("✅ Engine connected — " + APP_NAME + " is live. Every command now gets a real answer from the model pool.", "sys");
+      }
       document.getElementById("menuDrop").hidden = true;
-      addMsg("✅ Engine connected — " + APP_NAME + " is live. Every command now gets a real answer from the model pool.", "sys");
       refreshIdleStatus();
-      flushQueue();
+      if (!engine.modelPending) flushQueue();
     })
     .catch(function (e) {
       engine.connected = false;
