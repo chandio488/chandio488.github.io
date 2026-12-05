@@ -5440,8 +5440,16 @@ var RADIO = [{"id": "air-aaradhna", "logo": "air-aaradhna.png", "en": "AIR Aarad
     ch.streamType = isHls ? 'HLS' : (hasEmbed ? 'EMBED' : 'NONE');
     ch.streamUrl = hasEmbed ? ch.embed : null;
     ch.officialWebsite = ch.link || null;
-    ch.embedPermission = hasEmbed ? 'allowed' : 'blocked_or_unknown';
-    ch.status = hasEmbed ? 'live' : 'external';
+    /* P0 (Farhan REPAIR ORDER 001): embedPermission is 'allowed' ONLY where the
+       record itself carries permission evidence (a cleared rights field or a
+       pre-set allowed value); otherwise it stays 'pending'. An embed URL alone
+       is NOT permission evidence. */
+    ch.embedPermission = ((ch.rights && ch.rights !== 'pending') || ch.embedPermission === 'allowed') ? 'allowed' : 'pending';
+    /* P0: status comes from the recorded health state only — the audit-recorded
+       unavail flag means 'unavailable'; everything else defaults to 'unknown'.
+       An embed URL's presence NEVER makes a channel 'live', and an unavail
+       channel can never be shown live. */
+    ch.status = ch.unavail ? 'unavailable' : 'unknown';
     ch.playerMode = hasEmbed ? (isHls ? 'HLS' : 'NATIVE_STREAM') : 'EXTERNAL_ONLY';
     ch.lastChecked = now;
     ch.embedTryId = ch.try || null;
@@ -5452,7 +5460,9 @@ var RADIO = [{"id": "air-aaradhna", "logo": "air-aaradhna.png", "en": "AIR Aarad
     st.streamType = st.playable ? 'AUDIO_STREAM' : 'NONE';
     st.streamUrl = st.playable ? st.url : null;
     st.officialWebsite = st.url || null;
-    st.embedPermission = st.playable ? 'allowed' : 'blocked_or_unknown';
+    /* P0 (Farhan REPAIR ORDER 001): same permission rule as TV — 'allowed' only
+       on record-carried evidence, never inferred from stream/playable state. */
+    st.embedPermission = ((st.rights && st.rights !== 'pending') || st.embedPermission === 'allowed') ? 'allowed' : 'pending';
     st.status = st.playable ? 'live' : 'external';
     st.playerMode = st.playable ? 'NATIVE_STREAM' : 'EXTERNAL_ONLY';
     st.lastChecked = now;
@@ -5752,11 +5762,23 @@ function searchAliases(ch){
 function searchHay(ch, extra){
   return searchText([ch.en, ch.ur, ch.sub || '', countryName(ch.cc), ch.lang, ch.cat, catLabel(ch.cat), ch.note || '', extra || '', searchAliases(ch)].join(' '));
 }
-function isPlayableHere(ch){ if(ch.cat === 'radio') return !!ch.playable; if(ch.playerMode === 'NATIVE_STREAM' || ch.playerMode === 'HLS' || ch.playerMode === 'DASH' || ch.playerMode === 'MP4' || !!ch.embed) return true; try{ return getChannelSources(ch).length > 0; }catch(e){ return false; } }
+function isPlayableHere(ch){
+  if(ch.cat === 'radio') return !!ch.playable;
+  /* P0 (Farhan REPAIR ORDER 001): the recorded health state decides — a channel
+     recorded unavailable (unavail flag / status) is NEVER playable here, no
+     matter what embed it carries. */
+  if(ch.unavail || ch.status === 'unavailable') return false;
+  if(ch.playerMode === 'NATIVE_STREAM' || ch.playerMode === 'HLS' || ch.playerMode === 'DASH' || ch.playerMode === 'MP4' || !!ch.embed) return true;
+  try{ return getChannelSources(ch).length > 0; }catch(e){ return false; }
+}
 function playerModeBadge(ch){
-  if(isPlayableHere(ch)) return '<span class="mode-badge native" lang="en">🟢 LIVE · ▶ Watch Inside Website</span>';
+  /* P0 (Farhan REPAIR ORDER 001): the badge reflects the recorded health state.
+     Recorded-unavailable wins first; a playable source earns only a neutral
+     watch badge — LIVE is claimed solely by the player after a real playback
+     event, never from embed presence. */
+  if(ch.unavail || ch.status === 'unavailable' || ch.playerMode === 'OFFLINE') return '<span class="mode-badge" lang="en">🔴 OFFLINE</span>';
+  if(isPlayableHere(ch)) return '<span class="mode-badge native" lang="en">▶ Watch Inside Website</span>';
   if(ch.embedTryId) return '<span class="mode-badge" lang="en">▶ In-Page Try · Auto-Fallback</span>';
-  if(ch.playerMode === 'OFFLINE') return '<span class="mode-badge" lang="en">🔴 OFFLINE</span>';
   return '<span class="mode-badge external" lang="en">Streaming Unavailable</span>';
 }
 function isYouTubeLink(u){ return !!u && u.indexOf('youtube.com') > -1; }
@@ -6861,6 +6883,14 @@ function renderWatch(id){
     var b = document.getElementById('watchCheckBadge'); if(b) b.style.display = 'none';
     var mb = document.getElementById('watchModeBtn'); if(mb){ mb.className = 'btn pri'; mb.textContent = '▶ Watch Inside Website'; }
   }
+  // P0 (Farhan REPAIR ORDER 001): PLAYER_LOADED / READY state for generic
+  // iframe embeds. A cross-origin iframe's load event proves only that the
+  // frame loaded — it is NOT a playback event, so the LIVE pill stays hidden
+  // and a neutral ready badge shows instead.
+  function markPlayerReady(){
+    var b = document.getElementById('watchCheckBadge'); if(b){ b.style.display = ''; b.className = 'mode-badge'; b.textContent = '▶ Player Ready'; }
+    var mb = document.getElementById('watchModeBtn'); if(mb){ mb.className = 'btn pri'; mb.textContent = '▶ Watch Inside Website'; }
+  }
   function markNotLive(){
     var p = document.getElementById('watchLivePill'); if(p) p.style.display = 'none';
     var b = document.getElementById('watchCheckBadge'); if(b){ b.style.display = ''; b.className = 'mode-badge external'; b.textContent = 'Streaming Unavailable'; }
@@ -7380,8 +7410,10 @@ function renderWatch(id){
     ifrM.addEventListener('load', function(){
       if(settledM) return; settledM = true; clearTimeout(tM);
       stage.innerHTML = ''; stage.appendChild(ifrM);
-      markLive();
-      if(stEl) stEl.innerHTML = statusBadgeHTML('live') + ' ' + playerModeBadge(ch) + '<span style="color:var(--mut)" lang="en">Playing from the authorized source inside this website</span>';
+      /* P0 (Farhan REPAIR ORDER 001): iframe load = PLAYER_LOADED, not playback.
+         A generic embed exposes no real playing event, so LIVE is not claimed. */
+      markPlayerReady();
+      if(stEl) stEl.innerHTML = statusBadgeHTML('checking') + ' ' + playerModeBadge(ch) + '<span style="color:var(--mut)" lang="en">Player loaded — if the video does not start, tap play inside the player.</span>';
     });
     ifrM.addEventListener('error', function(){
       if(settledM) return; settledM = true; clearTimeout(tM);
@@ -7427,9 +7459,10 @@ function renderWatch(id){
       ifr.addEventListener('load', function(){
         if(settled) return; settled = true; clearTimeout(failTimer);
         stage.innerHTML = ''; stage.appendChild(ifr);
-        markLive();
-        // add live bar + tools hint under iframe via status line
-        if(stEl) stEl.innerHTML = statusBadgeHTML('live') + ' ' + playerModeBadge(ch) + '<span style="color:var(--mut)" lang="en">Playing from the official source inside this website</span>';
+        /* P0 (Farhan REPAIR ORDER 001): iframe load = PLAYER_LOADED, not playback.
+           A generic embed exposes no real playing event, so LIVE is not claimed. */
+        markPlayerReady();
+        if(stEl) stEl.innerHTML = statusBadgeHTML('checking') + ' ' + playerModeBadge(ch) + '<span style="color:var(--mut)" lang="en">Player loaded — if the video does not start, tap play inside the player.</span>';
       });
       ifr.addEventListener('error', function(){
         if(settled) return; settled = true; clearTimeout(failTimer);
@@ -13935,13 +13968,24 @@ rfWire();
 
   /* v11: KILL all service workers — they were serving stale cached HTML.
      Also force ticker speed via JS to override any cached CSS. */
+  /* P0 (Farhan REPAIR ORDER 001): cleanup is scoped to Sada Portal's OWN
+     service-worker registration and OWN cache names only. Other apps sharing
+     this origin (chandio488.github.io subpaths) keep their registrations and
+     caches untouched. Own scope = this site's root/assets scope; own caches =
+     the 'sada-portal-' shell family and 'sada-audio-offline'. */
   if('serviceWorker' in navigator){
     navigator.serviceWorker.getRegistrations().then(function(regs){
-      for(var i = 0; i < regs.length; i++){ regs[i].unregister(); }
+      for(var i = 0; i < regs.length; i++){
+        var scopePath = '';
+        try{ scopePath = new URL(regs[i].scope).pathname; }catch(e){}
+        if(scopePath === '/' || scopePath === '/assets/'){ regs[i].unregister(); }
+      }
     }).catch(function(){});
     if(window.caches && caches.keys){
       caches.keys().then(function(keys){
-        keys.forEach(function(k){ caches.delete(k); });
+        keys.forEach(function(k){
+          if(k.indexOf('sada-portal-') === 0 || k === 'sada-audio-offline'){ caches.delete(k); }
+        });
       }).catch(function(){});
     }
   }
