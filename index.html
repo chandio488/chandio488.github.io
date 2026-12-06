@@ -5482,27 +5482,91 @@ var CHANNEL_SOURCES = {
     { type:'youtube-embed', url:'https://www.youtube-nocookie.com/embed/live_stream?channel=UCAzMwxGzUAKHW3PFTJ7vWHg', label:'PTV Home — Official YouTube live (privacy-enhanced fallback)' }
   ],
 };
-function getChannelSources(ch){
+/* ================= UNIFIED FAILOVER SCHEMA (failover schema unification) =================
+   ONE resolver builds every playable-source list on this page:
+   approvedSourcesFor(record). getChannelSources() (TV) and
+   authorizedBackupUrl() (radio) both delegate to it; no other code may read
+   CHANNEL_SOURCES or per-record backup fields directly.
+
+   SOURCE FIELDS
+   - TV record primary:    embed (streamUrl / embedTryId are derived from it by
+                           enrichChannels), plus a derived privacy-enhanced
+                           YouTube variant of the embed when applicable.
+   - Radio record primary: stream.
+   - Backups, in order:    (1) CHANNEL_SOURCES[record.id] entries {type,url,label};
+                           (2) record.backupSources[] - URL strings or
+                               {type,url,label} objects;
+                           (3) radio legacy fields altStream, backupStream,
+                               streamAlt, streamBackup, then the arrays
+                               altStreams[] and backupStreams[].
+   - TV_ALT ("Server 2") records are NOT backups: they are standalone records,
+     carry no rights evidence, and are never linked into failover by this
+     schema; findTv() may still open one directly when it is picked itself.
+
+   APPROVAL RULE (P0, Farhan REPAIR ORDER 001): a backup enters the resolved
+   list ONLY when its record carries rights evidence - a cleared rights field
+   (set, and not 'pending') or a pre-set embedPermission of 'allowed'
+   (sourceApprovalOk below). A stream URL's presence is never evidence.
+   Primary sources are the record's own listed sources and are unaffected.
+
+   RECORDING A FUTURE APPROVED BACKUP: add the source under CHANNEL_SOURCES[id]
+   or the record's backupSources[] AND clear the record's rights field with
+   the proof reference (any value other than 'pending'). Without that evidence
+   the resolver returns the primary source only. As of this repair NO record
+   on the page carries rights evidence, so every channel and station resolves
+   primary-only; PTV Home's CHANNEL_SOURCES entries included (see report).
+   ============================================================================================ */
+function sourceApprovalOk(rec){
+  if(!rec) return false;
+  return !!((rec.rights && rec.rights !== 'pending') || rec.embedPermission === 'allowed');
+}
+function approvedSourcesFor(rec){
   var out = [];
   var seen = {};
-  function push(type, url, label){
+  function push(type, url, label, role){
     if(!url) return;
     var key = String(url);
     if(seen[key]) return;
     seen[key] = 1;
-    out.push({ type:type, url:String(url), label:label || '' });
+    out.push({ type:type, url:String(url), label:label || '', role:role || 'primary' });
   }
-  var mapped = (ch && CHANNEL_SOURCES[ch.id]) || [];
-  mapped.forEach(function(s){ push(s.type, s.url, s.label); });
-  if(ch){
-    if(ch.embed) push(/\.m3u8(\?|$)/i.test(ch.embed) ? 'hls' : (ytEmbedId(ch.embed) ? 'youtube-embed' : 'embed'), ch.embed, 'Primary official source');
-    if(ch.streamUrl && ch.streamUrl !== ch.embed) push(/\.m3u8(\?|$)/i.test(ch.streamUrl) ? 'hls' : 'stream', ch.streamUrl, 'Primary stream');
-    if(ch.embedTryId) push('youtube-try', ch.embedTryId, 'Official YouTube embed (fallback)');
-    // Authorized fallback: same official YouTube video via nocookie host when applicable
-    var vid = ytEmbedId(ch.embed || '');
-    if(vid) push('youtube-embed', 'https://www.youtube-nocookie.com/embed/' + vid, 'Official YouTube (privacy-enhanced fallback)');
+  if(rec){
+    /* Primary block - the record's own listed sources, in the historical
+       getChannelSources() order. Radio-shaped records (stream, no embed)
+       list their stream; TV-shaped records list embed-derived sources. */
+    if(!rec.embed && typeof rec.stream === 'string'){
+      if(rec.stream) push('stream', rec.stream, 'Primary stream', 'primary');
+    } else {
+      if(rec.embed) push(/\.m3u8(\?|$)/i.test(rec.embed) ? 'hls' : (ytEmbedId(rec.embed) ? 'youtube-embed' : 'embed'), rec.embed, 'Primary official source', 'primary');
+      if(rec.streamUrl && rec.streamUrl !== rec.embed) push(/\.m3u8(\?|$)/i.test(rec.streamUrl) ? 'hls' : 'stream', rec.streamUrl, 'Primary stream', 'primary');
+      if(rec.stream && rec.stream !== rec.embed && rec.stream !== rec.streamUrl) push('stream', rec.stream, 'Primary stream', 'primary');
+      if(rec.embedTryId) push('youtube-try', rec.embedTryId, 'Official YouTube embed (fallback)', 'primary');
+      // Authorized fallback: same official YouTube video via nocookie host when applicable
+      var vid = ytEmbedId(rec.embed || '');
+      if(vid) push('youtube-embed', 'https://www.youtube-nocookie.com/embed/' + vid, 'Official YouTube (privacy-enhanced fallback)', 'primary');
+    }
+    /* Approved backups - gated on the record's rights evidence. Unapproved
+       alternates never enter this list, so no silent failover can occur. */
+    if(sourceApprovalOk(rec)){
+      var mapped = CHANNEL_SOURCES[rec.id] || [];
+      mapped.forEach(function(s){ push(s.type, s.url, s.label, 'backup'); });
+      if(rec.backupSources && rec.backupSources.length) rec.backupSources.forEach(function(bk){
+        if(typeof bk === 'string') push(/\.m3u8(\?|$)/i.test(bk) ? 'hls' : 'stream', bk, 'Approved backup source', 'backup');
+        else if(bk) push(bk.type || 'stream', bk.url, bk.label || 'Approved backup source', 'backup');
+      });
+      var legacy = [rec.altStream, rec.backupStream, rec.streamAlt, rec.streamBackup];
+      if(rec.altStreams && rec.altStreams.length) legacy = legacy.concat(rec.altStreams);
+      if(rec.backupStreams && rec.backupStreams.length) legacy = legacy.concat(rec.backupStreams);
+      legacy.forEach(function(u){ if(u) push('stream', u, 'Approved backup stream', 'backup'); });
+    }
   }
   return out;
+}
+function getChannelSources(ch){
+  /* Failover schema unification: this historical entry point delegates to the
+     unified resolver approvedSourcesFor() above, so every TV consumer reads
+     through the one resolver. */
+  return approvedSourcesFor(ch);
 }
 function channelHealthState(ch){
   var srcs = getChannelSources(ch);
@@ -13895,11 +13959,16 @@ function renderListenHealth(){
 
 /* ---- smart fallback: only a backup already inside the station's own record ---- */
 function authorizedBackupUrl(st){
-  if(!st) return '';
-  var cands = [st.altStream, st.backupStream, st.streamAlt, st.streamBackup];
-  if(st.altStreams && st.altStreams.length) cands = cands.concat(st.altStreams);
-  if(st.backupStreams && st.backupStreams.length) cands = cands.concat(st.backupStreams);
-  for(var i = 0; i < cands.length; i++){ if(cands[i] && cands[i] !== st.stream) return cands[i]; }
+  /* Failover schema unification: delegates to the unified resolver
+     approvedSourcesFor() and returns its first APPROVED backup stream.
+     Behaviour is unchanged today: no station record carries rights evidence,
+     so no backup is approved and this returns '' - failures land on the
+     honest unavailable state, exactly as before. */
+  if(!st || typeof approvedSourcesFor !== 'function') return '';
+  var srcs = approvedSourcesFor(st);
+  for(var i = 0; i < srcs.length; i++){
+    if(srcs[i].role === 'backup' && srcs[i].url && srcs[i].url !== st.stream) return srcs[i].url;
+  }
   return '';
 }
 function tryBackupStream(st, url){
