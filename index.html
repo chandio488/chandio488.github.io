@@ -42639,12 +42639,26 @@ function ltvUpdatePipBtn(){
   const diagModal = document.getElementById("diagModal");
   document.getElementById("btnDiagnostics").addEventListener("click", () => {
     const list = document.getElementById("diagList");
-    list.innerHTML = channels.map(c => `
-      <div style="display:flex;justify-content:space-between;padding:6px 8px;background:var(--bg-elevated);border-radius:8px;">
-        <span>${c.name} <small style="color:var(--text-secondary);">(${c.type.toUpperCase()})</small></span>
-        <strong>${c.status || "Untested"}</strong>
-      </div>
-    `).join("");
+    // Repair Order 002 follow-up (diagnostics XSS): c.name / c.type /
+    // c.status come from untrusted remote M3U imports (importM3uText /
+    // fetchAndImportRemoteM3u / autoSyncRegionalDirectories) — build rows
+    // with DOM APIs + textContent only, never innerHTML.
+    list.textContent = "";
+    channels.forEach(c => {
+      const row = document.createElement("div");
+      row.style.cssText = "display:flex;justify-content:space-between;padding:6px 8px;background:var(--bg-elevated);border-radius:8px;";
+      const nameSpan = document.createElement("span");
+      nameSpan.textContent = String(c.name == null ? "" : c.name) + " ";
+      const typeSmall = document.createElement("small");
+      typeSmall.style.cssText = "color:var(--text-secondary);";
+      typeSmall.textContent = "(" + String(c.type == null ? "" : c.type).toUpperCase() + ")";
+      nameSpan.appendChild(typeSmall);
+      const statusEl = document.createElement("strong");
+      statusEl.textContent = String(c.status || "Untested");
+      row.appendChild(nameSpan);
+      row.appendChild(statusEl);
+      list.appendChild(row);
+    });
     diagModal.classList.add("open");
   });
   document.getElementById("btnCloseDiag").addEventListener("click", () => diagModal.classList.remove("open"));
