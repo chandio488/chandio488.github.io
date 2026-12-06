@@ -267,6 +267,13 @@ input.search::placeholder{color:var(--mut)}
 .stage iframe{width:100%;height:100%;border:0}
 .stage .ph{color:#8fa3c8;text-align:center;padding:24px;max-width:560px}
 .stage .ph .big{font-size:19px;color:#e6eefc;font-weight:700;margin-bottom:8px;line-height:1.5}
+/* Repair Order 001: unified fixed-top TV player - while the watch view is
+   open, #watchStage is pinned to the top of the viewport and the watch
+   content is padded below it; the player never moves or resizes on a
+   channel or server switch, and the list below scrolls independently. */
+body.tvp-fixed #watchStage{position:fixed;top:0;left:0;right:0;z-index:900;height:min(56.25vw,480px);aspect-ratio:auto;border-radius:0;border-left:0;border-right:0;box-shadow:0 10px 30px rgba(0,0,0,.55)}
+body.tvp-fixed #view-watch>section{padding-top:min(56.25vw,480px)}
+.tvp-switch-note{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:8;background:rgba(10,15,28,.88);color:#fff;font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:999px;pointer-events:none;white-space:nowrap}
 .player-shell{position:absolute;inset:0;background:#000;display:flex;flex-direction:column}
 .native-video{width:100%;height:100%;flex:1;background:#000;object-fit:contain}
 .player-overlay{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.45);color:#e6eefc;text-align:center;padding:20px;z-index:3;pointer-events:none}
@@ -6961,6 +6968,109 @@ function destroyNativePlayer(){
   var v = document.getElementById('nativePlayer');
   if(v){ try{ v.pause(); v.removeAttribute('src'); v.load(); }catch(e){} }
 }
+/* ================= TVPlayerController - Repair Order 001 unified TV player =================
+   ONE controller owns every main-engine TV play (the watch view). All entry
+   points (router/showView, cards, search, favourites) reach the player via
+   play(id); renderWatch() remains the renderer and still owns the per-type
+   builders (native HLS/MP4, YouTube IFrame API, ARY special path, mapped
+   embeds, generic embeds). The controller adds:
+   - the fixed-top player mode (body.tvp-fixed pins #watchStage to the top
+     of the viewport; the watch content is padded below it - see CSS);
+   - cross-source AUTO FAILOVER: the ordered source list comes from the
+     unified resolver approvedSourcesFor() (primary + rights-approved
+     backups only; TV_ALT is never pulled in). A builder that reaches a
+     FATAL failure reports through fatalFail() inside renderWatch, which
+     asks the controller for the next approved source; that source is
+     dispatched into the SAME #watchStage element. A visitor-side switch
+     never writes to the catalogue record. When every approved source has
+     failed, the existing honest offline card shows - no source is invented.
+   - a classified attempt log (console + controller.attempts): network /
+     cors / http-403 / http-404 / http-429 / invalid-manifest / timeout /
+     media / embed / youtube / unknown. Buffering/stall events never reach
+     fatalFail, so they never trigger a source switch. */
+var TVPlayerController = {
+  currentId: null,
+  record: null,
+  sources: [],
+  sourceIndex: 0,
+  attempts: [],
+  play: function(id){
+    var ch = (typeof findTv === 'function') ? findTv(id) : null;
+    this.currentId = id;
+    this.record = ch;
+    this.sources = ch ? approvedSourcesFor(ch) : [];
+    this.sourceIndex = 0;
+    this.attempts = [];
+    if(document.body) document.body.classList.add('tvp-fixed');
+    renderWatch(id);
+  },
+  stop: function(){
+    destroyNativePlayer();
+    destroyTryPlayer();
+    if(document.body) document.body.classList.remove('tvp-fixed');
+    this.currentId = null;
+    this.record = null;
+    this.sources = [];
+    this.sourceIndex = 0;
+  },
+  destroyCurrent: function(){
+    destroyNativePlayer();
+    destroyTryPlayer();
+    var st = document.getElementById('watchStage');
+    if(st) st.innerHTML = '';
+  },
+  forcedFor: function(ch){
+    if(!ch || this.currentId !== ch.id) return null;
+    if(this.sourceIndex <= 0) return null;
+    return this.sources[this.sourceIndex] || null;
+  },
+  classifyHlsError: function(data){
+    if(!data) return 'unknown';
+    var code = (data.response && typeof data.response.code === 'number') ? data.response.code : null;
+    if(code === 403) return 'http-403';
+    if(code === 404 || code === 410) return 'http-404';
+    if(code === 429) return 'http-429';
+    if(data.details && /manifestParsing|bufferIncompatible|codec/i.test(String(data.details))) return 'invalid-manifest';
+    if(window.Hls && Hls.ErrorTypes){
+      if(data.type === Hls.ErrorTypes.MEDIA_ERROR) return 'media';
+      if(data.type === Hls.ErrorTypes.NETWORK_ERROR) return code ? 'network' : 'cors';
+    }
+    return 'unknown';
+  },
+  logAttempt: function(kind, detail){
+    var entry = {
+      channel: this.currentId,
+      sourceIndex: this.sourceIndex,
+      source: this.sources[this.sourceIndex] || null,
+      kind: kind || 'unknown',
+      detail: detail || '',
+      at: new Date().toISOString()
+    };
+    this.attempts.push(entry);
+    if(window.console && console.warn) console.warn('[TVPlayer] source failed', entry);
+  },
+  tryNextSource: function(kind, detail){
+    this.logAttempt(kind, detail);
+    if(this.currentId && this.sourceIndex + 1 < this.sources.length){
+      this.sourceIndex++;
+      renderWatch(this.currentId);
+      this._switchNote();
+      return true;
+    }
+    return false;
+  },
+  _switchNote: function(){
+    var st = document.getElementById('watchStage');
+    if(!st) return;
+    var note = document.createElement('div');
+    note.className = 'tvp-switch-note';
+    note.setAttribute('lang', 'en');
+    note.textContent = '\u21c4 Server failed \u2014 switching to server ' + (this.sourceIndex + 1) + ' of ' + this.sources.length + '\u2026';
+    st.appendChild(note);
+    setTimeout(function(){ if(note.parentNode) note.parentNode.removeChild(note); }, 2600);
+  }
+};
+window.TVPlayerController = TVPlayerController;
 function renderWatch(id){
   destroyNativePlayer();
   destroyTryPlayer();
@@ -7017,7 +7127,15 @@ function renderWatch(id){
       + '<div style="margin-top:12px"><button type="button" class="btn" id="offlineRetryBtn">↻ Retry In-Page Check</button></div>'
       + '<div style="margin-top:10px;font-size:12px;color:var(--mut)" lang="en">Player mode: ' + esc(ch.playerMode) + ' · Status: ' + esc(ch.status) + ' · Checked: ' + esc(ch.lastChecked || '') + (failReason ? ' · Failure: ' + esc(failReason) : '') + '</div></div>';
     var rb = document.getElementById('offlineRetryBtn');
-    if(rb) rb.addEventListener('click', function(){ renderWatch(ch.id); });
+    if(rb) rb.addEventListener('click', function(){ if(window.TVPlayerController) TVPlayerController.play(ch.id); else renderWatch(ch.id); });
+  }
+  /* Repair Order 001: a builder that reaches a FATAL failure reports here
+     first. TVPlayerController advances to the next approved source (same
+     fixed player, catalogue record untouched); only when no approved source
+     remains does the honest offline card show. */
+  function fatalFail(kind, reason){
+    if(window.TVPlayerController && TVPlayerController.tryNextSource(kind, reason)) return;
+    showOfficialFallback(true, reason);
   }
   function buildAryPlainEmbedPlayer(){
     if(stEl) stEl.innerHTML = statusBadgeHTML('checking') + '<span style="color:var(--mut)" lang="en">Loading the official in-page player…</span>';
@@ -7038,7 +7156,7 @@ function renderWatch(id){
     }
     function aryFail(reason){
       if(settledAry) return; settledAry = true; aryCleanup();
-      showOfficialFallback(true, reason);
+      fatalFail('embed', reason);
     }
     function arySendCommand(funcName){
       if(!frame || !frame.contentWindow) return;
@@ -7117,7 +7235,7 @@ function renderWatch(id){
       if(settledTry) return; settledTry = true; clearTimeout(loadTimer); clearTimeout(settleTimer);
       if(buildTryEmbedPlayer._blurH){ window.removeEventListener('blur', buildTryEmbedPlayer._blurH); buildTryEmbedPlayer._blurH = null; }
       destroyTryPlayer();
-      showOfficialFallback(true, reason);
+      fatalFail('youtube', reason);
     }
     function trySuccess(){
       if(settledTry) return; settledTry = true; clearTimeout(loadTimer); clearTimeout(settleTimer);
@@ -7339,6 +7457,7 @@ function renderWatch(id){
     var pH = document.getElementById('ptPresetHd'); if(pH) pH.addEventListener('click', function(){ qPreset('hd'); });
     qSyncPresets();
     var attempts = 0;
+    var lastFailKind = 'network';
     var watchdog = null;
     var hasPlayed = false;
     var settledNative = false;
@@ -7348,6 +7467,7 @@ function renderWatch(id){
       watchdog = setTimeout(function(){
         if(settledNative || hasPlayed) return;
         // No video data within 15s — treat as stream failure (network / expired token / stall)
+        lastFailKind = 'timeout';
         fail();
       }, 15000);
     }
@@ -7382,7 +7502,7 @@ function renderWatch(id){
         settledNative = true;
         clearWatchdog();
         destroyNativePlayerSoft(video);
-        showOfficialFallback(true);
+        fatalFail(lastFailKind, 'Stream failed after reconnect attempts');
       }
     }
     function start(){
@@ -7420,7 +7540,7 @@ function renderWatch(id){
           if(!data) return;
           // Fatal network errors (incl. expired-token 403/404 manifest/segment failures) and
           // unrecoverable media errors fall through to the official-player card after retries.
-          if(data.fatal) fail();
+          if(data.fatal){ lastFailKind = (window.TVPlayerController && TVPlayerController.classifyHlsError) ? TVPlayerController.classifyHlsError(data) : 'network'; fail(); }
         });
       } else if(video.canPlayType('application/vnd.apple.mpegurl')){
         video.src = url;
@@ -7429,7 +7549,7 @@ function renderWatch(id){
           // loadeddata/canplay (actual video data / first frame) fires.
           var p = video.play(); if(p && p.catch) p.catch(function(){});
         }, { once:true });
-        video.addEventListener('error', function(){ if(!settledNative) fail(); }, { once:true });
+        video.addEventListener('error', function(){ if(!settledNative){ lastFailKind = 'network'; fail(); } }, { once:true });
       } else {
         video.src = url;
       }
@@ -7450,7 +7570,7 @@ function renderWatch(id){
     video.addEventListener('canplay', function(){ onVideoDataReady(); });
     video.addEventListener('playing', function(){ onVideoDataReady(); });
     video.addEventListener('stalled', function(){ if(!settledNative && !hasPlayed) armWatchdog(); });
-    video.addEventListener('error', function(){ if(settledNative) return; if(video.src || video.currentSrc) fail(); });
+    video.addEventListener('error', function(){ if(settledNative) return; if(video.src || video.currentSrc){ lastFailKind = 'network'; fail(); } });
     var retryBtn = document.getElementById('ptRetry');
     if(retryBtn) retryBtn.addEventListener('click', function(){ settledNative = false; attempts = 0; hasPlayed = false; showOverlay('Reconnecting…', true); start(); });
     var pipBtn = document.getElementById('ptPip');
@@ -7505,7 +7625,7 @@ function renderWatch(id){
     var tM = setTimeout(function(){
       if(settledM) return; settledM = true;
       if(idx + 1 < srcs.length) buildMappedEmbedPlayer(srcs, idx + 1);
-      else showOfficialFallback(true);
+      else fatalFail('embed', 'Authorized embed source failed to load');
     }, 12000);
     ifrM.addEventListener('load', function(){
       if(settledM) return; settledM = true; clearTimeout(tM);
@@ -7518,12 +7638,67 @@ function renderWatch(id){
     ifrM.addEventListener('error', function(){
       if(settledM) return; settledM = true; clearTimeout(tM);
       if(idx + 1 < srcs.length) buildMappedEmbedPlayer(srcs, idx + 1);
-      else showOfficialFallback(true);
+      else fatalFail('embed', 'Authorized embed source failed to load');
     });
     ifrM.src = src.url + (src.url.indexOf('?') > -1 ? '&' : '?') + 'autoplay=1&rel=0';
   }
+  function buildGenericEmbedPlayer(embedUrl){
+    if(stEl) stEl.innerHTML = statusBadgeHTML('checking') + '<span style="color:var(--mut)" lang="en">Checking for an updated stream\u2026</span>';
+    stage.innerHTML = '<div class="ph"><div class="big" lang="en">\ud83d\udd04 Checking Source</div><div lang="en">Trying the official in-page player\u2026</div></div>';
+    var settledG = false;
+    var ifrG = document.createElement('iframe');
+    ifrG.setAttribute('allow', 'autoplay; encrypted-media; fullscreen; picture-in-picture');
+    ifrG.setAttribute('allowfullscreen', '');
+    ifrG.setAttribute('loading', 'lazy');
+    ifrG.title = ch.en + ' live';
+    var failTimerG = setTimeout(function(){
+      if(settledG) return; settledG = true;
+      if(ch.link) fatalFail('embed', 'Embed player failed to load');
+      else { if(stEl) stEl.innerHTML = statusBadgeHTML('down') + '<span lang="en">Temporarily Unavailable \u2014 Checking for an Updated Official Source</span>'; stage.innerHTML = '<div class="ph"><div class="big" lang="en">\u26a0\ufe0f Temporarily Unavailable</div><div lang="en">Checking for an updated stream\u2026 Please try again shortly.</div></div>'; }
+    }, 9000);
+    ifrG.addEventListener('load', function(){
+      if(settledG) return; settledG = true; clearTimeout(failTimerG);
+      stage.innerHTML = ''; stage.appendChild(ifrG);
+      /* P0 (Farhan REPAIR ORDER 001): iframe load = PLAYER_LOADED, not playback.
+         A generic embed exposes no real playing event, so LIVE is not claimed. */
+      markPlayerReady();
+      if(stEl) stEl.innerHTML = statusBadgeHTML('checking') + ' ' + playerModeBadge(ch) + '<span style="color:var(--mut)" lang="en">Player loaded \u2014 if the video does not start, tap play inside the player.</span>';
+    });
+    ifrG.addEventListener('error', function(){
+      if(settledG) return; settledG = true; clearTimeout(failTimerG);
+      if(ch.link) fatalFail('embed', 'Embed player failed to load');
+    });
+    ifrG.src = embedUrl + (embedUrl.indexOf('?') > -1 ? '&' : '?') + 'autoplay=1&rel=0';
+  }
+  /* Repair Order 001: dispatch ONE resolver source (failover attempts 2..n)
+     into the same fixed player. The record itself is never modified - a
+     YouTube source is played through a shallow clone carrying its video id. */
+  function dispatchForcedSource(src){
+    var u = src.url;
+    if(src.type === 'hls'){ buildNativePlayer(u, true); return; }
+    if(src.type === 'stream'){
+      if(/\.m3u8(\?|$)/i.test(u)) buildNativePlayer(u, true);
+      else if(/\.(mp4|webm|mpd)(\?|$)/i.test(u)) buildNativePlayer(u, false);
+      else buildGenericEmbedPlayer(u);
+      return;
+    }
+    if(src.type === 'youtube-try'){
+      var c1 = {}; for(var k1 in ch) c1[k1] = ch[k1]; c1.embedTryId = u;
+      buildTryEmbedPlayer(c1); return;
+    }
+    if(src.type === 'youtube-embed'){
+      if(u.indexOf('live_stream') > -1){ buildMappedEmbedPlayer([src], 0); return; }
+      var vid = ytEmbedId(u);
+      if(vid){ var c2 = {}; for(var k2 in ch) c2[k2] = ch[k2]; c2.embedTryId = vid; buildTryEmbedPlayer(c2); return; }
+      buildGenericEmbedPlayer(u); return;
+    }
+    buildGenericEmbedPlayer(u);
+  }
   var mappedSources = (typeof getChannelSources === 'function') ? getChannelSources(ch).filter(function(s){ return s.type === 'youtube-embed' && s.url.indexOf('live_stream') > -1; }) : [];
-  if(mappedSources.length && !ch.streamUrl && !ch.embedTryId){
+  var tvpForced = (typeof TVPlayerController !== 'undefined' && TVPlayerController) ? TVPlayerController.forcedFor(ch) : null;
+  if(tvpForced){
+    dispatchForcedSource(tvpForced);
+  } else if(mappedSources.length && !ch.streamUrl && !ch.embedTryId){
     buildMappedEmbedPlayer(mappedSources, 0);
   } else if(isPlayableHere(ch) && ch.streamUrl){
     var u = String(ch.streamUrl);
@@ -7543,32 +7718,7 @@ function renderWatch(id){
         buildTryEmbedPlayer(chTry);
       }
     } else {
-      if(stEl) stEl.innerHTML = statusBadgeHTML('checking') + '<span style="color:var(--mut)" lang="en">Checking for an updated stream…</span>';
-      stage.innerHTML = '<div class="ph"><div class="big" lang="en">🔄 Checking Source</div><div lang="en">Trying the official in-page player…</div></div>';
-      var settled = false;
-      var ifr = document.createElement('iframe');
-      ifr.setAttribute('allow', 'autoplay; encrypted-media; fullscreen; picture-in-picture');
-      ifr.setAttribute('allowfullscreen', '');
-      ifr.setAttribute('loading', 'lazy');
-      ifr.title = ch.en + ' live';
-      var failTimer = setTimeout(function(){
-        if(settled) return; settled = true;
-        if(ch.link) showOfficialFallback(true);
-        else { if(stEl) stEl.innerHTML = statusBadgeHTML('down') + '<span lang="en">Temporarily Unavailable — Checking for an Updated Official Source</span>'; stage.innerHTML = '<div class="ph"><div class="big" lang="en">⚠️ Temporarily Unavailable</div><div lang="en">Checking for an updated stream… Please try again shortly.</div></div>'; }
-      }, 9000);
-      ifr.addEventListener('load', function(){
-        if(settled) return; settled = true; clearTimeout(failTimer);
-        stage.innerHTML = ''; stage.appendChild(ifr);
-        /* P0 (Farhan REPAIR ORDER 001): iframe load = PLAYER_LOADED, not playback.
-           A generic embed exposes no real playing event, so LIVE is not claimed. */
-        markPlayerReady();
-        if(stEl) stEl.innerHTML = statusBadgeHTML('checking') + ' ' + playerModeBadge(ch) + '<span style="color:var(--mut)" lang="en">Player loaded — if the video does not start, tap play inside the player.</span>';
-      });
-      ifr.addEventListener('error', function(){
-        if(settled) return; settled = true; clearTimeout(failTimer);
-        if(ch.link) showOfficialFallback(true);
-      });
-      ifr.src = ch.embed + (ch.embed.indexOf('?') > -1 ? '&' : '?') + 'autoplay=1&rel=0';
+      buildGenericEmbedPlayer(ch.embed);
     }
   } else if(ch.embedTryId){
     buildTryEmbedPlayer(ch);
@@ -10467,8 +10617,10 @@ function showView(name, param){
      a TV channel (the renderWatch wrapper), starting a song (song bar) or
      a Quran recitation (smart player) — that one-source-at-a-time rule
      lives in those play entry points, never in routing. */
-  if(name !== 'watch' && typeof destroyTryPlayer === 'function') destroyTryPlayer();
-  if(name !== 'watch' && typeof destroyNativePlayer === 'function') destroyNativePlayer();
+  if(name !== 'watch'){
+    if(typeof TVPlayerController !== 'undefined') TVPlayerController.stop();
+    else { if(typeof destroyTryPlayer === 'function') destroyTryPlayer(); if(typeof destroyNativePlayer === 'function') destroyNativePlayer(); }
+  }
   currentView = name; currentParam = param;
   document.querySelectorAll('.view').forEach(function(v){ v.classList.remove('on'); });
   var el = document.getElementById('view-' + name);
@@ -10480,7 +10632,7 @@ function showView(name, param){
   if(abn && abn.scrollIntoView){ try{ abn.scrollIntoView({block:'nearest', inline:'center'}); }catch(e){} }
   document.getElementById('drawer').classList.remove('open');
   document.getElementById('hambBtn').setAttribute('aria-expanded', 'false');
-  if(name === 'watch') renderWatch(param);
+  if(name === 'watch'){ if(typeof TVPlayerController !== 'undefined') TVPlayerController.play(param); else renderWatch(param); }
   if(name === 'listen') renderListen(param);
   if(name === 'search') doSearch();
   if(name === 'favorites') renderFavoritesPage();
