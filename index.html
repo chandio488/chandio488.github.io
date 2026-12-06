@@ -3275,6 +3275,8 @@ section[data-radio-section] {
   }
 #view-tv .chip.active { background: linear-gradient(135deg, #e01b22, #b30d14); border-color: #8f0a10; color: #fff; }
 #view-tv .chip .chip-flag { width: 22px; height: 15px; border-radius: 3px; object-fit: cover; flex: 0 0 auto; display: block; }
+#view-tv .chip .chip-icon { width: 15px; height: 15px; object-fit: contain; flex: 0 0 auto; display: block; }
+#view-tv .chip.active .chip-icon { filter: brightness(0) invert(1); }
 /* Appended (Ultra) TV player pin: while the TV view is open, #playerCard is
    fixed to the top of the viewport (mirrors the main engine's body.tvp-fixed
    pattern for #watchStage). body.uvp-fixed is toggled by the pin script at
@@ -4441,23 +4443,25 @@ body.uvp-fixed #ultraTvApp { padding-top: var(--uvp-h, 0px); }
   </div>
 
   <div class="filters-row" id="categoryFilters">
-    <button class="chip active" data-filter="Entertainment" data-label="Entertainment">Entertainment</button>
-    <button class="chip" data-filter="Favorites" data-label="Favorites">Favorites</button>
-    <button class="chip" data-filter="All" data-label="All Categories">All Categories</button>
-    <button class="chip" data-filter="News" data-label="News">News</button>
-    <button class="chip" data-filter="Sports" data-label="Sports">Sports</button>
-    <button class="chip" data-filter="Bongo Live TV" data-label="Bongo Live TV">Bongo Live TV</button>
-    <button class="chip" data-filter="Maruf TV" data-label="Maruf TV">Maruf TV</button>
-    <button class="chip" data-filter="Wala TV" data-label="Wala TV">Wala TV</button>
-    <button class="chip" data-filter="Movies" data-label="Movies">Movies</button>
-    <button class="chip" data-filter="Music" data-label="Music">Music</button>
-    <button class="chip" data-filter="Kids" data-label="Kids">Kids</button>
-    <button class="chip" data-filter="Out Country" data-label="Out Country">Out Country</button>
-    <button class="chip" data-filter="FaaeTV" data-label="FaaeTV">FaaeTV</button>
-    <button class="chip" data-filter="Tech &amp; Science" data-label="Tech &amp; Science">Tech &amp; Science</button>
-    <button class="chip" data-filter="HLS" data-label="HLS">HLS</button>
-    <button class="chip" data-filter="YouTube" data-label="YouTube Live">YouTube Live</button>
-    <button class="chip" data-filter="Islamic" data-label="Islamic">Islamic</button>
+    <button class="chip" data-filter="All" data-label="All Categories"><img class="chip-icon" src="assets/icons/all.svg" alt="" aria-hidden="true">All Categories</button>
+    <button class="chip" data-filter="Favorites" data-label="Favorites"><img class="chip-icon" src="assets/icons/favorites.svg" alt="" aria-hidden="true">Favorites</button>
+    <button class="chip" data-filter="Sports" data-label="Sports"><img class="chip-icon" src="assets/icons/sports.svg" alt="" aria-hidden="true">Sports</button>
+    <button class="chip active" data-filter="Entertainment" data-label="Entertainment"><img class="chip-icon" src="assets/icons/entertainment.svg" alt="" aria-hidden="true">Entertainment</button>
+    <button class="chip" data-filter="News" data-label="News"><img class="chip-icon" src="assets/icons/news.svg" alt="" aria-hidden="true">News</button>
+    <button class="chip" data-filter="Movies" data-label="Movies"><img class="chip-icon" src="assets/icons/movies.svg" alt="" aria-hidden="true">Movies</button>
+    <button class="chip" data-filter="Documentary" data-label="Documentary"><img class="chip-icon" src="assets/icons/documentary.svg" alt="" aria-hidden="true">Documentary</button>
+    <button class="chip" data-filter="Cooking" data-label="Cooking"><img class="chip-icon" src="assets/icons/cooking.svg" alt="" aria-hidden="true">Cooking</button>
+    <button class="chip" data-filter="Music" data-label="Music"><img class="chip-icon" src="assets/icons/music.svg" alt="" aria-hidden="true">Music</button>
+    <button class="chip" data-filter="Kids" data-label="Kids"><img class="chip-icon" src="assets/icons/kids.svg" alt="" aria-hidden="true">Kids</button>
+    <button class="chip" data-filter="Islamic" data-label="Islamic"><img class="chip-icon" src="assets/icons/islamic.svg" alt="" aria-hidden="true">Islamic</button>
+    <button class="chip" data-filter="Out Country" data-label="Out Country"><img class="chip-icon" src="assets/flags/globe.svg" alt="" aria-hidden="true">Out Country</button>
+    <button class="chip" data-filter="FaaeTV" data-label="FaaeTV"><img class="chip-icon" src="assets/icons/faaetv.svg" alt="" aria-hidden="true">FaaeTV</button>
+    <button class="chip" data-filter="Tech &amp; Science" data-label="Tech &amp; Science"><img class="chip-icon" src="assets/icons/tech.svg" alt="" aria-hidden="true">Tech &amp; Science</button>
+    <button class="chip" data-filter="HLS" data-label="HLS"><img class="chip-icon" src="assets/icons/hls.svg" alt="" aria-hidden="true">HLS</button>
+    <button class="chip" data-filter="YouTube" data-label="YouTube Live"><img class="chip-icon" src="assets/icons/youtube.svg" alt="" aria-hidden="true">YouTube Live</button>
+    <button class="chip" data-filter="Bongo Live TV" data-label="Bongo Live TV"><img class="chip-icon" src="assets/icons/bongo.svg" alt="" aria-hidden="true">Bongo Live TV</button>
+    <button class="chip" data-filter="Maruf TV" data-label="Maruf TV"><img class="chip-icon" src="assets/icons/maruftv.svg" alt="" aria-hidden="true">Maruf TV</button>
+    <button class="chip" data-filter="Wala TV" data-label="Wala TV"><img class="chip-icon" src="assets/icons/walatv.svg" alt="" aria-hidden="true">Wala TV</button>
   </div>
 
   <div class="filters-row" id="countryFilters">
@@ -42055,6 +42059,7 @@ function ltvUpdatePipBtn(){
   let activeCountry = "Pakistan";
   const URDU_COUNTRY = { "Pakistan": "پاکستان", "India": "بھارت", "Afghanistan": "افغانستان", "International": "بین الاقوامی" };
   const COUNTRY_FLAG = { "All": "assets/flags/globe.svg", "Pakistan": "assets/flags/pk.svg", "India": "assets/flags/in.svg", "Afghanistan": "assets/flags/af.svg", "International": "assets/flags/globe.svg" };
+  const CATEGORY_ICON = { "All": "assets/icons/all.svg", "Favorites": "assets/icons/favorites.svg", "Sports": "assets/icons/sports.svg", "Entertainment": "assets/icons/entertainment.svg", "News": "assets/icons/news.svg", "Movies": "assets/icons/movies.svg", "Documentary": "assets/icons/documentary.svg", "Cooking": "assets/icons/cooking.svg", "Music": "assets/icons/music.svg", "Kids": "assets/icons/kids.svg", "Islamic": "assets/icons/islamic.svg", "Out Country": "assets/flags/globe.svg", "FaaeTV": "assets/icons/faaetv.svg", "Tech & Science": "assets/icons/tech.svg", "HLS": "assets/icons/hls.svg", "YouTube": "assets/icons/youtube.svg", "Bongo Live TV": "assets/icons/bongo.svg", "Maruf TV": "assets/icons/maruftv.svg", "Wala TV": "assets/icons/walatv.svg" };
 
   function matchesCategory(ch, f) {
     if (f === "All") return true;
@@ -42077,7 +42082,16 @@ function ltvUpdatePipBtn(){
       const f = btn.dataset.filter;
       let n = 0;
       for (const ch of channels) if (matchesCategory(ch, f)) n++;
-      btn.textContent = (btn.dataset.label || f) + " (" + n + ")";
+      btn.textContent = "";
+      if (CATEGORY_ICON[f]) {
+        const iconImg = document.createElement("img");
+        iconImg.className = "chip-icon";
+        iconImg.src = CATEGORY_ICON[f];
+        iconImg.alt = "";
+        iconImg.setAttribute("aria-hidden", "true");
+        btn.appendChild(iconImg);
+      }
+      btn.appendChild(document.createTextNode((btn.dataset.label || f) + " (" + n + ")"));
     });
     document.querySelectorAll("#countryFilters .chip").forEach(btn => {
       const c = btn.dataset.country;
