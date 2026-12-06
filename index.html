@@ -4388,6 +4388,7 @@ section[data-radio-section] {
 </div>
 
 <button type="button" class="section-bar" style="width:100%;text-align:left;cursor:pointer;font:inherit;margin-bottom:12px" onclick="location.hash='#globe'">🌐 Globe TV — Pakistan · India · Afghanistan · Bangladesh <span style="float:right">Open ▸</span></button>
+<button type="button" class="section-bar" style="width:100%;text-align:left;cursor:pointer;font:inherit;margin-bottom:12px" onclick="location.hash='#tvopedia'">📺 TVOPEDIA — Pakistan · India · Afghanistan · Bangladesh <span style="float:right">Open ▸</span></button>
 <div id="ultraTvApp">
 
 
@@ -4605,6 +4606,58 @@ section[data-radio-section] {
     <div class="globe-panel" data-globe-panel="bangladesh">
       <div class="globe-frame-wrap"><iframe class="globe-frame" title="Globe TV — Bangladesh" data-src="https://globetv.app/tv?country=bangladesh" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
       <div class="globe-actions"><button type="button" class="globe-act globe-full-btn">⛶ Full screen</button><a class="globe-act" href="https://globetv.app/tv?country=bangladesh" target="_blank" rel="noopener">Open on globetv.app ↗</a></div>
+    </div>
+  </section>
+</div>
+
+<!-- ================= TVOPEDIA ================= -->
+<style>
+.tvop-back{background:#092D69;color:#D9E8FF;border:1px solid rgba(0,207,255,.35);border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer}
+.tvop-sub{color:#9db8dd;font-size:13px;margin:8px 0 4px}
+.tvop-count{color:#9db8dd;font-size:13px;margin:0 0 8px}
+.tvop-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.tvop-tab{background:#092D69;color:#D9E8FF;border:1px solid rgba(0,207,255,.35);border-radius:999px;padding:8px 18px;font-weight:700;cursor:pointer}
+.tvop-tab.on{background:linear-gradient(180deg,#FFD45A,#F5B800);color:#06132D;border-color:#F5B800}
+.tvop-panel{display:none}
+.tvop-panel.on{display:block}
+.tvop-frame-wrap{height:calc(100vh - 230px);min-height:420px;border-radius:14px;overflow:hidden;background:#06132D;border:1px solid rgba(0,207,255,.25)}
+.tvop-frame-wrap.full{position:fixed;inset:0;height:auto;min-height:0;z-index:1200;border-radius:0}
+.tvop-frame{width:100%;height:100%;border:0;display:block;background:#06132D}
+.tvop-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.tvop-act{background:#092D69;color:#D9E8FF;border:1px solid rgba(0,207,255,.35);border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer;text-decoration:none;font-size:13px}
+</style>
+<div class="view" id="view-tvopedia">
+  <section class="blk ds-sec">
+    <div class="ds-sec-h">
+      <button type="button" class="tvop-back" onclick="location.hash='#tv'">‹ TV</button>
+      <h2 class="ds-sec-title"><span lang="en">TVOPEDIA</span></h2>
+    </div>
+    <p class="tvop-sub" lang="en">Live TV by country, streamed through TVOPEDIA's own system (tvopedia.com). TVOPEDIA only embeds a player where the broadcaster itself offers an official embed — channels, playback and updates are TVOPEDIA's, live on their side; this page only wraps them.</p>
+    <div class="tvop-tabs" role="tablist">
+      <button type="button" class="tvop-tab on" data-tvop="pakistan">Pakistan</button>
+      <button type="button" class="tvop-tab" data-tvop="india">India</button>
+      <button type="button" class="tvop-tab" data-tvop="afghanistan">Afghanistan</button>
+      <button type="button" class="tvop-tab" data-tvop="bangladesh">Bangladesh</button>
+    </div>
+    <div class="tvop-panel on" data-tvop-panel="pakistan">
+      <p class="tvop-count" lang="en">12 channels listed for Pakistan on TVOPEDIA</p>
+      <div class="tvop-frame-wrap"><iframe class="tvop-frame" title="TVOPEDIA — Pakistan" data-src="https://www.tvopedia.com/country/pakistan/" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <div class="tvop-actions"><button type="button" class="tvop-act tvop-full-btn">⛶ Full screen</button><a class="tvop-act" href="https://www.tvopedia.com/country/pakistan/" target="_blank" rel="noopener">Open on tvopedia.com ↗</a></div>
+    </div>
+    <div class="tvop-panel" data-tvop-panel="india">
+      <p class="tvop-count" lang="en">32 channels listed for India on TVOPEDIA</p>
+      <div class="tvop-frame-wrap"><iframe class="tvop-frame" title="TVOPEDIA — India" data-src="https://www.tvopedia.com/country/india/" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <div class="tvop-actions"><button type="button" class="tvop-act tvop-full-btn">⛶ Full screen</button><a class="tvop-act" href="https://www.tvopedia.com/country/india/" target="_blank" rel="noopener">Open on tvopedia.com ↗</a></div>
+    </div>
+    <div class="tvop-panel" data-tvop-panel="afghanistan">
+      <p class="tvop-count" lang="en">2 channels listed for Afghanistan on TVOPEDIA</p>
+      <div class="tvop-frame-wrap"><iframe class="tvop-frame" title="TVOPEDIA — Afghanistan" data-src="https://www.tvopedia.com/country/afghanistan/" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <div class="tvop-actions"><button type="button" class="tvop-act tvop-full-btn">⛶ Full screen</button><a class="tvop-act" href="https://www.tvopedia.com/country/afghanistan/" target="_blank" rel="noopener">Open on tvopedia.com ↗</a></div>
+    </div>
+    <div class="tvop-panel" data-tvop-panel="bangladesh">
+      <p class="tvop-count" lang="en">8 channels listed for Bangladesh on TVOPEDIA</p>
+      <div class="tvop-frame-wrap"><iframe class="tvop-frame" title="TVOPEDIA — Bangladesh" data-src="https://www.tvopedia.com/country/bangladesh/" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <div class="tvop-actions"><button type="button" class="tvop-act tvop-full-btn">⛶ Full screen</button><a class="tvop-act" href="https://www.tvopedia.com/country/bangladesh/" target="_blank" rel="noopener">Open on tvopedia.com ↗</a></div>
     </div>
   </section>
 </div>
@@ -10684,7 +10737,7 @@ function mdRenderMoreBySinger(){
 
 /* ================= router ================= */
 var currentView = 'home', currentParam = null;
-var VIEW_FOR_NAV = { home:'home', tv:'tv', globe:'tv', radio:'radio', countries:'countries', country:'countries', categories:'categories', category:'categories', about:'about', watch:'tv', listen:'radio', search:'search', favorites:'favorites', aitools:'aitools', history:'history', hpage:'history', quranlib:'quranlib', library:'library', books:'books', nahjul:'nahjul', sindhilibrary:'sindhilibrary', music:'music', downloadcenter:'downloadcenter', intlradio:'intlradio', myradio:'myradio' };
+var VIEW_FOR_NAV = { home:'home', tv:'tv', globe:'tv', tvopedia:'tv', radio:'radio', countries:'countries', country:'countries', categories:'categories', category:'categories', about:'about', watch:'tv', listen:'radio', search:'search', favorites:'favorites', aitools:'aitools', history:'history', hpage:'history', quranlib:'quranlib', library:'library', books:'books', nahjul:'nahjul', sindhilibrary:'sindhilibrary', music:'music', downloadcenter:'downloadcenter', intlradio:'intlradio', myradio:'myradio' };
 function stopAllPlayback(except){
   try{
     if(typeof destroyNativePlayer === 'function' && except !== 'tv') destroyNativePlayer();
@@ -10771,7 +10824,7 @@ function route(){
     showView('radio'); if(typeof renderRadio === 'function') renderRadio(); return;
   }
   if(name === 'radio'){ radioBandFilter = 'all'; }
-  if(['home','tv','radio','countries','categories','about','search','favorites','aitools','history','quranlib','library','books','nahjul','sindhilibrary','music','downloadcenter','intlradio','myradio'].indexOf(name) > -1){ showView(name); return; }
+  if(['home','tv','radio','countries','categories','about','search','favorites','aitools','history','quranlib','library','books','nahjul','sindhilibrary','music','downloadcenter','intlradio','myradio','globe','tvopedia'].indexOf(name) > -1){ showView(name); return; }
   showView('home');
 }
 document.addEventListener('click', function(e){
@@ -42261,6 +42314,43 @@ document.querySelectorAll('.globe-full-btn').forEach(function(b){
   var done = false;
   function check(){ if(!done && gv.classList.contains('on')){ done = true; globeTab('pakistan'); } }
   if('MutationObserver' in window) new MutationObserver(check).observe(gv, { attributes: true, attributeFilter: ['class'] });
+  check();
+})();
+</script>
+<script>
+/* TVOPEDIA section (2026-12-06): country tabs with lazy iframe loading,
+   mirroring the Globe TV section. Each panel's iframe src is set from
+   data-src the first time the panel is shown, so nothing loads until the
+   viewer opens the section; the frame wrap has a fixed CSS height, so
+   opening the section never shifts the layout. Playback and channel
+   updates happen on tvopedia.com's side. */
+function tvopediaTab(country){
+  document.querySelectorAll('.tvop-tab').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-tvop') === country); });
+  document.querySelectorAll('.tvop-panel').forEach(function(p){
+    var on = p.getAttribute('data-tvop-panel') === country;
+    p.classList.toggle('on', on);
+    if(on){
+      var f = p.querySelector('.tvop-frame');
+      if(f && !f.getAttribute('src')) f.setAttribute('src', f.getAttribute('data-src'));
+    }
+  });
+}
+document.querySelectorAll('.tvop-tab').forEach(function(b){
+  b.addEventListener('click', function(){ tvopediaTab(b.getAttribute('data-tvop')); });
+});
+document.querySelectorAll('.tvop-full-btn').forEach(function(b){
+  b.addEventListener('click', function(){
+    var panel = b.closest('.tvop-panel');
+    var wrap = panel ? panel.querySelector('.tvop-frame-wrap') : null;
+    if(wrap) wrap.classList.toggle('full');
+  });
+});
+(function(){
+  var tv = document.getElementById('view-tvopedia');
+  if(!tv) return;
+  var done = false;
+  function check(){ if(!done && tv.classList.contains('on')){ done = true; tvopediaTab('pakistan'); } }
+  if('MutationObserver' in window) new MutationObserver(check).observe(tv, { attributes: true, attributeFilter: ['class'] });
   check();
 })();
 </script>
