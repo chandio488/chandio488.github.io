@@ -5531,7 +5531,7 @@ plays_here:"Plays live on this page",opens_official:"Opens on the official site"
 m_country:"Country",m_category:"Category",m_language:"Language",m_type:"Type",m_source:"Source",
 type_tv:"Television",type_radio:"Radio station",source_page:"This page (official player)",source_official:"Official broadcaster site",
 all:"All",f_country:"Country",f_category:"Category",f_language:"Language",f_type:"TV / Radio",f_all:"All",
-cat_news:"News",cat_ent:"Entertainment",cat_kids:"Kids",cat_tech:"Tech & Science",cat_islamic:"Islamic",cat_movies:"Movies",cat_music:"Music",cat_sports:"Sports",cat_religious:"Religious",cat_regional:"Regional",cat_dd:"Doordarshan",cat_radio:"Radio",
+cat_news:"News",cat_ent:"Entertainment",cat_kids:"Kids",cat_tech:"Tech & Science",cat_islamic:"Islamic",cat_movies:"Movies",cat_music:"Music",cat_sports:"Sports",cat_religious:"Religious",cat_regional:"Regional",cat_dd:"Doordarshan",cat_radio:"Radio",cat_mixture:"Mixture Channels",
 radio_pk:"Pakistan Radio",radio_in:"India Radio (AIR)",radio_intl:"International Radio",
 loading:"Loading…",paused:"Paused",stopped:"Stopped",stream_unavailable:"Stream unavailable right now — please try again shortly.",https_block:"This station cannot play over a secure (HTTPS) connection here — please open it on the official site.",
 foot_tag:"Global Live TV & Radio",foot_founder:"Founded by",
@@ -5710,7 +5710,9 @@ AE:{name:"UAE",flag:"🇦🇪"},JP:{name:"Japan",flag:"🇯🇵"},KR:{name:"Sout
 US:{name:"USA",flag:"🇺🇸"},SA:{name:"Saudi Arabia",flag:"🇸🇦"},CA:{name:"Canada",flag:"🇨🇦"},AU:{name:"Australia",flag:"🇦🇺"},
 SG:{name:"Singapore",flag:"🇸🇬"},CG:{name:"Congo",flag:"🇨🇬"},NP:{name:"Nepal",flag:"🇳🇵"},NL:{name:"Netherlands",flag:"🇳🇱"},ZA:{name:"South Africa",flag:"🇿🇦"},BH:{name:"Bahrain",flag:"🇧🇭"},OM:{name:"Oman",flag:"🇴🇲"},KW:{name:"Kuwait",flag:"🇰🇼"},FJ:{name:"Fiji",flag:"🇫🇯"},LK:{name:"Sri Lanka",flag:"🇱🇰"},BD:{name:"Bangladesh",flag:"🇧🇩"},MU:{name:"Mauritius",flag:"🇲🇺"},KE:{name:"Kenya",flag:"🇰🇪"},TT:{name:"Trinidad and Tobago",flag:"🇹🇹"},SR:{name:"Suriname",flag:"🇸🇷"},GY:{name:"Guyana",flag:"🇬🇾"},NZ:{name:"New Zealand",flag:"🇳🇿"},DK:{name:"Denmark",flag:"🇩🇰"},IE:{name:"Ireland",flag:"🇮🇪"},MY:{name:"Malaysia",flag:"🇲🇾"},AF:{name:"Afghanistan",flag:"🇦🇫"},JO:{name:"Jordan",flag:"🇯🇴"},MA:{name:"Morocco",flag:"🇲🇦"},IQ:{name:"Iraq",flag:"🇮🇶"},TN:{name:"Tunisia",flag:"🇹🇳"},LB:{name:"Lebanon",flag:"🇱🇧"},DZ:{name:"Algeria",flag:"🇩🇿"},SY:{name:"Syria",flag:"🇸🇾"},IR:{name:"Iran",flag:"🇮🇷"}};
 var COUNTRY_PRIORITY = ["PK","IN","GB","DE","FR","IT","ES","TR","QA","AE","JP","KR","US","CA","AU"];
-var CATS = ["sports","bongo","maruftv","walatv","news","ent","movies","music","religious","regional","dd","outcountry","faaetv","radio"];
+var CATS = ["sports","bongo","maruftv","walatv","news","ent","movies","music","religious","regional","dd","outcountry","faaetv","radio","mixture"];
+var CAT_MATCH = { mixture: ["islamic","tech","kids"] };
+function catMatches(ch, c){ var m = CAT_MATCH[c]; return m ? m.indexOf(ch.cat) > -1 : ch.cat === c; }
 var CAT_ICONS = {
 news:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h13v14H6.5A2.5 2.5 0 014 16.5V5z"/><path d="M17 9h3v7.5a2.5 2.5 0 01-2.5 2.5H17M7 9h6M7 13h6"/></svg>',
 ent:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M8 2l4 4 4-4"/></svg>',
@@ -5720,7 +5722,8 @@ sports:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="curr
 religious:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 100 12 4.5 4.5 0 110-12z"/><path d="M18.5 4l.7 1.8L21 6.5l-1.8.7L18.5 9l-.7-1.8L16 6.5l1.8-.7z"/></svg>',
 regional:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-5.5-7-11a7 7 0 1114 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>',
 dd:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="13" height="11" rx="2"/><path d="M16 11l5-3v9l-5-3"/></svg>',
-radio:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M7.5 7.5a6.4 6.4 0 000 9M16.5 7.5a6.4 6.4 0 010 9M4.6 4.6a10.5 10.5 0 000 14.8M19.4 4.6a10.5 10.5 0 010 14.8"/></svg>'};
+radio:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M7.5 7.5a6.4 6.4 0 000 9M16.5 7.5a6.4 6.4 0 010 9M4.6 4.6a10.5 10.5 0 000 14.8M19.4 4.6a10.5 10.5 0 010 14.8"/></svg>',
+mixture:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>'};
 function catLabel(c){ return t('cat_' + c); }
 function countryName(cc){ return COUNTRIES[cc] ? COUNTRIES[cc].name : cc; }
 function countryFlag(cc){ return COUNTRIES[cc] ? COUNTRIES[cc].flag : ''; }
@@ -6176,7 +6179,7 @@ function renderCountryPage(cc){
 function renderCategories(){
   var el = document.getElementById('catGrid');
   el.innerHTML = CATS.map(function(c){
-    var n = allItems().filter(function(ch){ return ch.cat === c; }).length;
+    var n = allItems().filter(function(ch){ return catMatches(ch, c); }).length;
     if(!n) return '';
     return '<button class="catcard" data-cat="' + c + '"><span class="cic">' + CAT_ICONS[c] + '</span>'
       + '<h3>' + catLabel(c) + '</h3><p>' + n + ' ' + t('channels') + '</p></button>';
@@ -6217,7 +6220,7 @@ function applyFilters(list, state){
 }
 function renderCategoryPage(cat){
   document.getElementById('catPageTitle').textContent = catLabel(cat);
-  var base = allItems().filter(function(ch){ return ch.cat === cat; });
+  var base = allItems().filter(function(ch){ return catMatches(ch, cat); });
   renderCatFilterBar('catFilters', catPageFilter, function(){ renderCategoryPage(cat); });
   var shown = applyFilters(base, catPageFilter);
   var catCountEl = document.getElementById('catPageCount');
@@ -42293,16 +42296,61 @@ function ltvUpdatePipBtn(){
     if (ch.status === "Working") statusBadgeClass = "";
     else if (ch.status !== "Untested" && ch.status !== "Loading") statusBadgeClass = "err";
 
+    // Repair Order 002 (P0 XSS): ch.name / ch.logo / ch.id are untrusted —
+    // remote M3U imports (importM3uText / fetchAndImportRemoteM3u) feed this
+    // card. Build with DOM APIs + textContent only, never innerHTML, and
+    // allow only http:/https: (or relative) logo URLs.
+    const safeLogoSrc = (u) => {
+      const s0 = String(u == null ? "" : u);
+      let _i = 0; while (_i < s0.length && s0.charCodeAt(_i) <= 32) _i++;
+      const s = s0.slice(_i);
+      const m = s.match(/^([a-zA-Z][a-zA-Z0-9+.-]*):/);
+      if (m) {
+        const proto = m[1].toLowerCase();
+        return (proto === "http" || proto === "https") ? s : "";
+      }
+      return s;
+    };
+
     const card = document.createElement("div");
     card.className = "channel-card" + (isPlaying ? " active" : "");
-    card.innerHTML = `
-        <div class="card-top">
-          <span class="tag-badge ${isYt ? "yt" : ""}">${isYt ? "YT LIVE" : "HLS"}</span>
-          <button class="fav-btn ${isFav ? "saved" : ""}" data-id="${ch.id}" title="Favorite">${isFav ? "♥" : "♡"}</button>
-        </div>
-        <div class="channel-logo">${ch.logo ? `<img src="${ch.logo}" alt="${ch.name}" loading="lazy">` : (ch.code || ch.name.substring(0, 2).toUpperCase())}</div>
-        <div class="channel-name" title="${ch.name}">${ch.name}</div>
-      `;
+
+    const cardTop = document.createElement("div");
+    cardTop.className = "card-top";
+
+    const tagBadge = document.createElement("span");
+    tagBadge.className = "tag-badge" + (isYt ? " yt" : "");
+    tagBadge.textContent = isYt ? "YT LIVE" : "HLS";
+
+    const favBtn = document.createElement("button");
+    favBtn.className = "fav-btn" + (isFav ? " saved" : "");
+    favBtn.dataset.id = String(ch.id == null ? "" : ch.id);
+    favBtn.title = "Favorite";
+    favBtn.textContent = isFav ? "♥" : "♡";
+
+    cardTop.appendChild(tagBadge);
+    cardTop.appendChild(favBtn);
+    card.appendChild(cardTop);
+
+    const logoWrap = document.createElement("div");
+    logoWrap.className = "channel-logo";
+    const logoSrc = ch.logo ? safeLogoSrc(ch.logo) : "";
+    if (logoSrc) {
+      const img = document.createElement("img");
+      img.src = logoSrc;
+      img.alt = String(ch.name == null ? "" : ch.name);
+      img.setAttribute("loading", "lazy");
+      logoWrap.appendChild(img);
+    } else {
+      logoWrap.textContent = (ch.code || String(ch.name == null ? "" : ch.name).substring(0, 2).toUpperCase());
+    }
+    card.appendChild(logoWrap);
+
+    const nameEl = document.createElement("div");
+    nameEl.className = "channel-name";
+    nameEl.title = String(ch.name == null ? "" : ch.name);
+    nameEl.textContent = String(ch.name == null ? "" : ch.name);
+    card.appendChild(nameEl);
 
     card.addEventListener("click", (e) => {
       if (e.target.classList.contains("fav-btn")) {
