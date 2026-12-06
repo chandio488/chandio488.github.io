@@ -4611,6 +4611,10 @@ section[data-radio-section] {
     <div class="ds-sec-h"><h2 class="ds-sec-title" lang="en" data-i18n="nav_categories">CATEGORIES</h2></div>
     <div class="md-search-wrap"><div class="md-search-field"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input type="search" id="catSearchUni" placeholder="Search Categories..." aria-label="Search Categories"></div></div>
     <div class="grid g-cats" id="catGrid"></div>
+    <div id="brandCatsWrap" style="display:none">
+      <div class="ds-sec-h" style="margin-top:22px"><h2 class="ds-sec-title" id="brandCatsTitle" lang="en">BRAND COLLECTIONS</h2></div>
+      <div class="grid g-cats" id="brandGrid"></div>
+    </div>
   </section>
 </div>
 
@@ -5531,7 +5535,7 @@ plays_here:"Plays live on this page",opens_official:"Opens on the official site"
 m_country:"Country",m_category:"Category",m_language:"Language",m_type:"Type",m_source:"Source",
 type_tv:"Television",type_radio:"Radio station",source_page:"This page (official player)",source_official:"Official broadcaster site",
 all:"All",f_country:"Country",f_category:"Category",f_language:"Language",f_type:"TV / Radio",f_all:"All",
-cat_news:"News",cat_ent:"Entertainment",cat_kids:"Kids",cat_tech:"Tech & Science",cat_islamic:"Islamic",cat_movies:"Movies",cat_music:"Music",cat_sports:"Sports",cat_religious:"Religious",cat_regional:"Regional",cat_dd:"Doordarshan",cat_radio:"Radio",cat_mixture:"Mixture Channels",
+cat_news:"News",cat_ent:"Entertainment",cat_kids:"Kids",cat_tech:"Tech & Science",cat_islamic:"Islamic",cat_movies:"Movies",cat_music:"Music",cat_sports:"Sports",cat_religious:"Religious",cat_regional:"Regional",cat_dd:"Doordarshan",cat_radio:"Radio",cat_mixture:"Mixture Channels",cat_documentary:"Documentary",cat_cooking:"Cooking",cat_bongo:"Bongo Live TV",cat_maruftv:"Maruf TV",cat_walatv:"Wala TV",cat_outcountry:"Out Country",cat_faaetv:"FaaeTV",brands_title:"Brand Collections",
 radio_pk:"Pakistan Radio",radio_in:"India Radio (AIR)",radio_intl:"International Radio",
 loading:"Loading…",paused:"Paused",stopped:"Stopped",stream_unavailable:"Stream unavailable right now — please try again shortly.",https_block:"This station cannot play over a secure (HTTPS) connection here — please open it on the official site.",
 foot_tag:"Global Live TV & Radio",foot_founder:"Founded by",
@@ -5710,7 +5714,9 @@ AE:{name:"UAE",flag:"🇦🇪"},JP:{name:"Japan",flag:"🇯🇵"},KR:{name:"Sout
 US:{name:"USA",flag:"🇺🇸"},SA:{name:"Saudi Arabia",flag:"🇸🇦"},CA:{name:"Canada",flag:"🇨🇦"},AU:{name:"Australia",flag:"🇦🇺"},
 SG:{name:"Singapore",flag:"🇸🇬"},CG:{name:"Congo",flag:"🇨🇬"},NP:{name:"Nepal",flag:"🇳🇵"},NL:{name:"Netherlands",flag:"🇳🇱"},ZA:{name:"South Africa",flag:"🇿🇦"},BH:{name:"Bahrain",flag:"🇧🇭"},OM:{name:"Oman",flag:"🇴🇲"},KW:{name:"Kuwait",flag:"🇰🇼"},FJ:{name:"Fiji",flag:"🇫🇯"},LK:{name:"Sri Lanka",flag:"🇱🇰"},BD:{name:"Bangladesh",flag:"🇧🇩"},MU:{name:"Mauritius",flag:"🇲🇺"},KE:{name:"Kenya",flag:"🇰🇪"},TT:{name:"Trinidad and Tobago",flag:"🇹🇹"},SR:{name:"Suriname",flag:"🇸🇷"},GY:{name:"Guyana",flag:"🇬🇾"},NZ:{name:"New Zealand",flag:"🇳🇿"},DK:{name:"Denmark",flag:"🇩🇰"},IE:{name:"Ireland",flag:"🇮🇪"},MY:{name:"Malaysia",flag:"🇲🇾"},AF:{name:"Afghanistan",flag:"🇦🇫"},JO:{name:"Jordan",flag:"🇯🇴"},MA:{name:"Morocco",flag:"🇲🇦"},IQ:{name:"Iraq",flag:"🇮🇶"},TN:{name:"Tunisia",flag:"🇹🇳"},LB:{name:"Lebanon",flag:"🇱🇧"},DZ:{name:"Algeria",flag:"🇩🇿"},SY:{name:"Syria",flag:"🇸🇾"},IR:{name:"Iran",flag:"🇮🇷"}};
 var COUNTRY_PRIORITY = ["PK","IN","GB","DE","FR","IT","ES","TR","QA","AE","JP","KR","US","CA","AU"];
-var CATS = ["sports","bongo","maruftv","walatv","news","ent","movies","music","religious","regional","dd","outcountry","faaetv","radio","mixture"];
+var CATS = ["sports","ent","news","movies","documentary","cooking","music","kids","religious","regional","dd","outcountry","faaetv","radio","mixture"];
+var BRAND_CATS = ["bongo","maruftv","walatv"];
+function catOrderIndex(c){ var i = CATS.indexOf(c); if(i > -1) return i; var b = BRAND_CATS.indexOf(c); return b > -1 ? CATS.length + b : CATS.length + BRAND_CATS.length; }
 var CAT_MATCH = { mixture: ["islamic","tech","kids"] };
 function catMatches(ch, c){ var m = CAT_MATCH[c]; return m ? m.indexOf(ch.cat) > -1 : ch.cat === c; }
 var CAT_ICONS = {
@@ -5723,7 +5729,15 @@ religious:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="c
 regional:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-5.5-7-11a7 7 0 1114 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>',
 dd:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="13" height="11" rx="2"/><path d="M16 11l5-3v9l-5-3"/></svg>',
 radio:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M7.5 7.5a6.4 6.4 0 000 9M16.5 7.5a6.4 6.4 0 010 9M4.6 4.6a10.5 10.5 0 000 14.8M19.4 4.6a10.5 10.5 0 010 14.8"/></svg>',
-mixture:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>'};
+mixture:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>',
+documentary:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M3 17l5-4 4 3 3-2 6 4"/></svg>',
+cooking:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11h16v2a8 8 0 01-16 0v-2z"/><path d="M2 11h20M9 7c0-1.5 1.5-1.5 1.5-3M14 7c0-1.5 1.5-1.5 1.5-3"/></svg>',
+kids:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8z"/></svg>',
+bongo:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.9 5.7 3.9 9s-1.4 6.4-3.9 9c-2.5-2.6-3.9-5.7-3.9-9S9.5 5.6 12 3z"/></svg>',
+maruftv:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.9 5.7 3.9 9s-1.4 6.4-3.9 9c-2.5-2.6-3.9-5.7-3.9-9S9.5 5.6 12 3z"/></svg>',
+walatv:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.9 5.7 3.9 9s-1.4 6.4-3.9 9c-2.5-2.6-3.9-5.7-3.9-9S9.5 5.6 12 3z"/></svg>',
+outcountry:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>',
+faaetv:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M8 3l4 5 4-5"/></svg>'};
 function catLabel(c){ return t('cat_' + c); }
 function countryName(cc){ return COUNTRIES[cc] ? COUNTRIES[cc].name : cc; }
 function countryFlag(cc){ return COUNTRIES[cc] ? COUNTRIES[cc].flag : ''; }
@@ -6157,7 +6171,7 @@ function renderCountryPage(cc){
     + '<span class="pmeta">' + list.length + ' ' + t('verified_free') + '</span></div>';
   var catsPresent = [];
   list.forEach(function(ch){ if(catsPresent.indexOf(ch.cat) < 0) catsPresent.push(ch.cat); });
-  catsPresent.sort(function(a,b){ return CATS.indexOf(a) - CATS.indexOf(b); });
+  catsPresent.sort(function(a,b){ return catOrderIndex(a) - catOrderIndex(b); });
   var tabs = [['all', list.length]].concat(catsPresent.map(function(c){
     return [c, list.filter(function(ch){ return ch.cat === c; }).length];
   }));
@@ -6176,17 +6190,36 @@ function renderCountryPage(cc){
 }
 
 /* ================= categories ================= */
+function catCardHTML(c, n){
+  return '<button class="catcard" data-cat="' + c + '"><span class="cic">' + CAT_ICONS[c] + '</span>'
+    + '<h3>' + catLabel(c) + '</h3><p>' + n + ' ' + t('channels') + '</p></button>';
+}
+function bindCatCards(scope){
+  scope.querySelectorAll('.catcard').forEach(function(b){
+    b.addEventListener('click', function(){ location.hash = '#category/' + b.getAttribute('data-cat'); });
+  });
+}
 function renderCategories(){
   var el = document.getElementById('catGrid');
   el.innerHTML = CATS.map(function(c){
     var n = allItems().filter(function(ch){ return catMatches(ch, c); }).length;
-    if(!n) return '';
-    return '<button class="catcard" data-cat="' + c + '"><span class="cic">' + CAT_ICONS[c] + '</span>'
-      + '<h3>' + catLabel(c) + '</h3><p>' + n + ' ' + t('channels') + '</p></button>';
+    if(!n && c !== 'documentary' && c !== 'cooking') return '';
+    return catCardHTML(c, n);
   }).join('');
-  el.querySelectorAll('.catcard').forEach(function(b){
-    b.addEventListener('click', function(){ location.hash = '#category/' + b.getAttribute('data-cat'); });
-  });
+  bindCatCards(el);
+  var bw = document.getElementById('brandCatsWrap');
+  var bg = document.getElementById('brandGrid');
+  if(bw && bg){
+    var bt = document.getElementById('brandCatsTitle');
+    if(bt) bt.textContent = t('brands_title');
+    bg.innerHTML = BRAND_CATS.map(function(c){
+      var n = allItems().filter(function(ch){ return catMatches(ch, c); }).length;
+      if(!n) return '';
+      return catCardHTML(c, n);
+    }).join('');
+    bw.style.display = bg.innerHTML ? '' : 'none';
+    bindCatCards(bg);
+  }
 }
 var catPageFilter = { country: 'all', lang: 'all', type: 'all' };
 function renderCatFilterBar(elId, state, onchange){
@@ -10405,7 +10438,7 @@ function route(){
   var name = parts[0] || 'home';
   var param = parts[1] ? decodeURIComponent(parts[1]) : null;
   if(name === 'country' && param && COUNTRIES[param]){ countryTab = 'all'; showView('country', param); renderCountryPage(param); return; }
-  if(name === 'category' && param && CATS.indexOf(param) > -1){ showView('category', param); renderCategoryPage(param); return; }
+  if(name === 'category' && param && (CATS.indexOf(param) > -1 || BRAND_CATS.indexOf(param) > -1)){ showView('category', param); renderCategoryPage(param); return; }
   if(name === 'watch' && param){ showView('watch', param); if(typeof renderWatch === 'function') renderWatch(param); return; }
   if(name === 'listen' && param){ showView('listen', param); if(typeof renderListen === 'function') renderListen(param); return; }
   if(name === 'hpage' && param){ showView('hpage', param); return; }
@@ -12882,7 +12915,7 @@ if(window.speechSynthesis&&speechSynthesis.onvoiceschanged!==undefined){ speechS
     markLists();
     applyTv(); applyAi(); applyMobile(); applyFavorites(); applyBooks(); applyHistory();
     applySimple('countrySearchUni', ['allCountries']);
-    applySimple('catSearchUni', ['catGrid']);
+    applySimple('catSearchUni', ['catGrid', 'brandGrid']);
   }
   function bind(){
     togglePanel('tvFilterToggle','tvFilters');
@@ -12895,7 +12928,7 @@ if(window.speechSynthesis&&speechSynthesis.onvoiceschanged!==undefined){ speechS
     bindOnce($('mobileSearchUni'), 'input', applyMobile);
     bindOnce($('mobileBrandUni'), 'change', applyMobile);
     bindOnce($('countrySearchUni'), 'input', function(){ applySimple('countrySearchUni', ['allCountries']); });
-    bindOnce($('catSearchUni'), 'input', function(){ applySimple('catSearchUni', ['catGrid']); });
+    bindOnce($('catSearchUni'), 'input', function(){ applySimple('catSearchUni', ['catGrid', 'brandGrid']); });
     bindOnce($('favSearchUni'), 'input', applyFavorites);
     bindOnce($('bookSearchUni'), 'input', applyBooks);
     bindOnce($('bookLangUni'), 'change', applyBooks);
