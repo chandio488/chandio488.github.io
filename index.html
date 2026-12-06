@@ -3271,8 +3271,18 @@ section[data-radio-section] {
     background: #ffffff; border: 1px solid #d8d8d8; color: #222;
     font-size: 13px; font-weight: 700; padding: 8px 14px; border-radius: 999px;
     box-shadow: 0 1px 3px rgba(0,0,0,0.35);
+    flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px;
   }
 #view-tv .chip.active { background: linear-gradient(135deg, #e01b22, #b30d14); border-color: #8f0a10; color: #fff; }
+#view-tv .chip .chip-flag { width: 22px; height: 15px; border-radius: 3px; object-fit: cover; flex: 0 0 auto; display: block; }
+/* Appended (Ultra) TV player pin: while the TV view is open, #playerCard is
+   fixed to the top of the viewport (mirrors the main engine's body.tvp-fixed
+   pattern for #watchStage). body.uvp-fixed is toggled by the pin script at
+   the end of <body>; --uvp-h (set from JS to the card's in-flow height)
+   reserves the vacated space at the top of #ultraTvApp so the brand header
+   and all controls stay reachable and the layout never jumps. */
+body.uvp-fixed #playerCard { position: fixed; top: 0; left: 0; right: 0; width: calc(100% - 32px); max-width: 928px; margin-left: auto; margin-right: auto; z-index: 920; border-radius: 0 0 16px 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.55); }
+body.uvp-fixed #ultraTvApp { padding-top: var(--uvp-h, 0px); }
 #view-tv .section-bar {
     background: linear-gradient(135deg, #3d0a10, #2a060a);
     border: 1px solid #57121a; border-radius: 12px; color: #fff;
@@ -4451,11 +4461,11 @@ section[data-radio-section] {
   </div>
 
   <div class="filters-row" id="countryFilters">
-    <button class="chip" data-country="All" data-label="All Countries">All Countries</button>
-    <button class="chip active" data-country="Pakistan" data-label="پاکستان | Pakistan">پاکستان | Pakistan</button>
-    <button class="chip" data-country="India" data-label="بھارت | India">بھارت | India</button>
-    <button class="chip" data-country="Afghanistan" data-label="افغانستان | Afghanistan">افغانستان | Afghanistan</button>
-    <button class="chip" data-country="International" data-label="International">International</button>
+    <button class="chip" data-country="All" data-label="All Countries"><img class="chip-flag" src="assets/flags/globe.svg" alt="" aria-hidden="true">All Countries</button>
+    <button class="chip active" data-country="Pakistan" data-label="پاکستان | Pakistan"><img class="chip-flag" src="assets/flags/pk.svg" alt="" aria-hidden="true">پاکستان | Pakistan</button>
+    <button class="chip" data-country="India" data-label="بھارت | India"><img class="chip-flag" src="assets/flags/in.svg" alt="" aria-hidden="true">بھارت | India</button>
+    <button class="chip" data-country="Afghanistan" data-label="افغانستان | Afghanistan"><img class="chip-flag" src="assets/flags/af.svg" alt="" aria-hidden="true">افغانستان | Afghanistan</button>
+    <button class="chip" data-country="International" data-label="International"><img class="chip-flag" src="assets/flags/globe.svg" alt="" aria-hidden="true">International</button>
   </div>
 
   <div class="status-meta">
@@ -42044,6 +42054,7 @@ function ltvUpdatePipBtn(){
 
   let activeCountry = "Pakistan";
   const URDU_COUNTRY = { "Pakistan": "پاکستان", "India": "بھارت", "Afghanistan": "افغانستان", "International": "بین الاقوامی" };
+  const COUNTRY_FLAG = { "All": "assets/flags/globe.svg", "Pakistan": "assets/flags/pk.svg", "India": "assets/flags/in.svg", "Afghanistan": "assets/flags/af.svg", "International": "assets/flags/globe.svg" };
 
   function matchesCategory(ch, f) {
     if (f === "All") return true;
@@ -42078,7 +42089,16 @@ function ltvUpdatePipBtn(){
         else if (c === "International") { if (cc !== "Pakistan" && cc !== "India" && cc !== "Afghanistan") n++; }
         else if (cc === c) n++;
       }
-      btn.textContent = (btn.dataset.label || c) + " (" + n + ")";
+      btn.textContent = "";
+      if (COUNTRY_FLAG[c]) {
+        const flagImg = document.createElement("img");
+        flagImg.className = "chip-flag";
+        flagImg.src = COUNTRY_FLAG[c];
+        flagImg.alt = "";
+        flagImg.setAttribute("aria-hidden", "true");
+        btn.appendChild(flagImg);
+      }
+      btn.appendChild(document.createTextNode((btn.dataset.label || c) + " (" + n + ")"));
     });
   }
 
@@ -43099,6 +43119,49 @@ function ltvUpdatePipBtn(){
   }
   _uCheckVis();
 
+})();
+</script>
+<script>
+/* Pin the appended (Ultra) TV player (#playerCard) to the top of the
+   viewport while the TV view is open — mirrors the main engine's
+   body.tvp-fixed pattern for #watchStage. The card keeps its in-flow
+   width; the space it vacates is reserved via --uvp-h on #ultraTvApp
+   (the card's in-flow height + its bottom margin), so the brand header,
+   search box and every control stay reachable and the layout never
+   jumps. Leaving the TV view removes the pin; the card lives inside
+   #view-tv, so it can never linger over other views. Playback logic
+   is untouched — this only changes the card's positioning. */
+(function () {
+  var app = document.getElementById("ultraTvApp");
+  var card = document.getElementById("playerCard");
+  var view = document.getElementById("view-tv");
+  if (!app || !card || !view) return;
+  var pinned = false;
+  function measure() {
+    app.style.setProperty("--uvp-h", (card.offsetHeight + 14) + "px");
+  }
+  function pin() {
+    if (!pinned) {
+      measure();
+      document.body.classList.add("uvp-fixed");
+      pinned = true;
+    }
+    measure();
+  }
+  function unpin() {
+    if (!pinned) return;
+    document.body.classList.remove("uvp-fixed");
+    app.style.removeProperty("--uvp-h");
+    pinned = false;
+  }
+  function check() {
+    if (view.classList.contains("on")) pin(); else unpin();
+  }
+  if ("MutationObserver" in window) {
+    new MutationObserver(check).observe(view, { attributes: true, attributeFilter: ["class"] });
+  }
+  window.addEventListener("resize", function () { if (pinned) measure(); });
+  check();
 })();
 </script>
 </body>
