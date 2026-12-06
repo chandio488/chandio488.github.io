@@ -42041,8 +42041,11 @@ function ltvUpdatePipBtn(){
     stopAllEngines();
 
     currentNameEl.textContent = ch.name;
+    // Repair (fake YouTube LIVE label): source type is not broadcast
+    // evidence — the pill names the source only, never LIVE. Real playback
+    // state is reported separately by setStatusState (PLAYING/CONNECTING).
     currentSourceTypeEl.textContent = ch.type === "youtube" || ch.type === "youtube_channel"
-      ? "YOUTUBE LIVE"
+      ? "YOUTUBE"
       : ch.type === "embed" ? "EMBED" : "HLS";
 
     if (ch.type === "youtube" || ch.type === "youtube_channel") {
@@ -42353,7 +42356,12 @@ function ltvUpdatePipBtn(){
 
     const tagBadge = document.createElement("span");
     tagBadge.className = "tag-badge" + (isYt ? " yt" : "");
-    tagBadge.textContent = isYt ? "YT LIVE" : "HLS";
+    // Repair (fake YouTube LIVE label): a card badge may claim LIVE only on
+    // verified broadcast evidence. The record data carries no such field —
+    // every shipped record's status is "Untested", and status "Working" is a
+    // session label that the youtube_channel path sets with no playing event
+    // at all — so no card may claim LIVE. Neutral source label instead.
+    tagBadge.textContent = isYt ? "YouTube" : "HLS";
 
     const favBtn = document.createElement("button");
     favBtn.className = "fav-btn" + (isFav ? " saved" : "");
