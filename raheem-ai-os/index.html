@@ -247,6 +247,10 @@
           </div>
           <p class="mstat" id="serverTimeLine"></p>
 
+          <p class="menu-title">🖥️ Kaggle — بھاری کام کی مشین</p>
+          <p class="mstat">بڑا ماڈل، آواز کی جانچ، تصویر/ویڈیو کا بھاری کام۔ ہفتے میں 30 گھنٹے GPU، ایک بار میں 12 گھنٹے تک۔ یہ لائیو چیٹ سرور نہیں اور خودکار روزانہ نہیں چلتی — کام Raheem GPT ویب سائٹ کے Tools میں قطار میں لگائیں، اگلے دستی Kaggle رن میں ہوگا۔</p>
+          <button class="mbtn" id="kaggleBtn">🖥️ Kaggle — کام قطار میں لگائیں</button>
+
           <p class="menu-title">Language</p>
           <label class="lang-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="#00CFFF" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg>
@@ -951,6 +955,7 @@ document.getElementById("callCancel").addEventListener("click", function () {
    All instructions live inside the ☰ menu (owner order 3 Dec 21:03). ---------------- */
 addMsg("السلام علیکم — RAHEEM NEXUS حاضر ہے۔ اپنا حکم لکھیں، یا مائیک دبا کر بولیں۔", "sys");
 refreshIdleStatus();
+document.getElementById('kaggleBtn').addEventListener('click',function(){window.open('https://raheem-gpt.pages.dev/','_blank');});
 </script>
 </body>
 </html>
