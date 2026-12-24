@@ -585,5 +585,106 @@ letterside();
 topside();
 route();
 </script>
-<script src="gate.js?v=6"></script></body>
+
+<!-- RAHEEM THEMES 488 v1 : 9 designs + timer gate -->
+<script>
+(function(){
+var THEMES=[
+{name:'Royal Memories',bg:'linear-gradient(165deg,#0d1830,#18243D 34%,#3a1f3d 68%,#5c2438)',ac:'#D6A65D',ac2:'#B94D68',text:'#FFF6E3',card:'rgba(24,36,61,.72)',font:'Georgia,serif'},
+{name:'Sunset',bg:'linear-gradient(170deg,#3b1d6e,#93316b 52%,#e0653a 82%,#f7b733)',ac:'#FFD45A',ac2:'#FF6B9D',text:'#FFF8EC',card:'rgba(59,29,110,.55)',font:'Georgia,serif'},
+{name:'Emerald',bg:'linear-gradient(165deg,#021f18,#06382a 38%,#0a5c40 72%,#123f2a)',ac:'#F5B800',ac2:'#2ee6a8',text:'#F4FFF8',card:'rgba(3,40,30,.65)',font:'Georgia,serif'},
+{name:'Purple Rose',bg:'linear-gradient(165deg,#1c0b38,#3b1163 40%,#6d1b6e 74%,#93265c)',ac:'#F2A7BB',ac2:'#C9A0FF',text:'#FFF5FA',card:'rgba(40,10,70,.6)',font:'Georgia,serif'},
+{name:'Ocean Neon',bg:'linear-gradient(165deg,#020b26,#062a5e 36%,#0a4d8c 66%,#5b2a9d)',ac:'#00CFFF',ac2:'#FF5ED2',text:'#EFFAFF',card:'rgba(4,20,60,.6)',font:'Verdana,sans-serif'},
+{name:'Ajrak',bg:'linear-gradient(170deg,#20060d,#5e1224 34%,#8c1d2f 62%,#18243D)',ac:'#F5B800',ac2:'#FF8C69',text:'#FFF6E8',card:'rgba(24,36,61,.65)',font:'Georgia,serif'},
+{name:'White Rose',bg:'linear-gradient(165deg,#fffaf0,#fdf0e4 38%,#f9e2e8 74%,#efe6ff)',ac:'#B8860B',ac2:'#B94D68',text:'#3a2440',card:'rgba(255,255,255,.88)',font:'Georgia,serif'},
+{name:'Black Gold',bg:'linear-gradient(170deg,#000,#14100a 42%,#2a1e08 74%,#0a0a0a)',ac:'#F5B800',ac2:'#FFD45A',text:'#FFF8E7',card:'rgba(10,10,10,.7)',font:'Impact,Arial,sans-serif'},
+{name:'Clean Dark',bg:'linear-gradient(180deg,#000,#111 60%,#1a1a1a)',ac:'#2f7bff',ac2:'#8ab8ff',text:'#ffffff',card:'rgba(38,38,38,.92)',font:'system-ui,Arial,sans-serif'}];
+var KEY='raheem_theme_488', GKEY='raheem_timer_unlock';
+var cur=parseInt(localStorage.getItem(KEY)||'-1',10);
+function apply(i){
+  cur=i; localStorage.setItem(KEY,String(i));
+  var old=document.getElementById('rth-style'); if(old)old.remove();
+  document.querySelectorAll('.rth-dot').forEach(function(d,j){d.style.outline=j===i?'3px solid #fff':'none';d.style.transform=j===i?'scale(1.18)':'scale(1)'});
+  if(i<0)return;
+  var t=THEMES[i],s=document.createElement('style');s.id='rth-style';
+  s.textContent=':root{--rth-ac:'+t.ac+';--rth-ac2:'+t.ac2+';--rth-text:'+t.text+';--rth-card:'+t.card+'}'
+  +'body{background:'+t.bg+' fixed!important;color:'+t.text+'!important}'
+  +'h1,h2,h3{font-family:'+t.font+'!important;color:'+t.ac+'!important}'
+  +'a{color:'+t.ac2+'}button,.btn{border-color:'+t.ac+'!important}';
+  document.head.appendChild(s);
+}
+function picker(){
+  if(document.getElementById('rth-picker'))return;
+  var w=document.createElement('div');w.id='rth-picker';
+  w.style.cssText='position:fixed;top:10px;right:10px;z-index:2147483000;font-family:system-ui,Arial,sans-serif';
+  var b=document.createElement('button');b.textContent='🎨 Design';b.title='Choose design';
+  b.style.cssText='background:linear-gradient(90deg,#F5B800,#FFD45A);color:#06132D;border:none;border-radius:99px;padding:9px 16px;font-weight:900;font-size:14px;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.45)';
+  var p=document.createElement('div');
+  p.style.cssText='display:none;margin-top:8px;background:rgba(10,14,28,.96);border:1px solid #D6A65D;border-radius:18px;padding:12px;width:196px;box-shadow:0 10px 30px rgba(0,0,0,.5)';
+  p.innerHTML='<div style="color:#FFD45A;font-weight:900;font-size:13px;margin-bottom:8px">🌸 Choose Design</div>';
+  var grid=document.createElement('div');grid.style.cssText='display:grid;grid-template-columns:repeat(5,1fr);gap:8px';
+  THEMES.forEach(function(t,i){
+    var d=document.createElement('div');d.className='rth-dot';d.title=(i+1)+'. '+t.name;
+    d.style.cssText='width:30px;height:30px;border-radius:50%;cursor:pointer;background:'+t.bg+';border:2px solid '+t.ac;
+    d.onclick=function(){apply(i)};grid.appendChild(d);
+  });
+  var orig=document.createElement('div');orig.className='rth-dot';orig.title='Original design';orig.textContent='↺';
+  orig.style.cssText='width:30px;height:30px;border-radius:50%;cursor:pointer;background:#333;color:#fff;display:flex;align-items:center;justify-content:center;border:2px solid #999;font-weight:900';
+  orig.onclick=function(){apply(-1)};grid.appendChild(orig);
+  p.appendChild(grid);
+  var nm=document.createElement('div');nm.style.cssText='color:#D9E8FF;font-size:12px;margin-top:8px';
+  nm.textContent='Tap a colour — design changes instantly.';p.appendChild(nm);
+  b.onclick=function(){p.style.display=p.style.display==='none'?'block':'none'};
+  w.appendChild(b);w.appendChild(p);document.body.appendChild(w);
+}
+/* ---- real-time timer password gate (same system as CHECK) ---- */
+function pktMinutes(){
+  const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Karachi",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date());
+  const h=+parts.find(p=>p.type==="hour").value%24, m=+parts.find(p=>p.type==="minute").value;
+  return h*60+m;
+}
+function validPass(p){
+  if(!/^\d{3,4}$/.test(p)) return false;
+  const v=parseInt(p,10), hh=Math.floor(v/100), mm=v%100;
+  if(mm>59||hh>23) return false;
+  const now=pktMinutes();
+  for(const d of[-1,0,1]){
+    const t=(now+d+1440)%1440, th=Math.floor(t/60), tm=t%60;
+    if(mm!==tm) continue;
+    if(hh===th) return true;
+  }
+  return false;
+}
+function gate(){
+  if(sessionStorage.getItem(GKEY)==='1')return;
+  var site=(document.title||'RAHEEM').replace(/\s+/g,' ').trim();
+  var g=document.createElement('div');g.id='rth-gate';
+  g.style.cssText='position:fixed;inset:0;z-index:2147483100;background:linear-gradient(165deg,#0d1830,#18243D 34%,#3a1f3d 68%,#5c2438);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;font-family:system-ui,Arial,sans-serif;text-align:center;color:#FFF6E3';
+  g.innerHTML='<style>@keyframes rthBeat{0%,100%{transform:scale(1)}14%{transform:scale(1.14)}28%{transform:scale(1)}42%{transform:scale(1.1)}70%{transform:scale(1)}}'
+  +'.rth-logo{width:104px;height:104px;border-radius:50%;border:3px solid #D6A65D;box-shadow:0 0 0 6px rgba(185,77,104,.35),0 0 34px rgba(214,166,93,.75);animation:rthBeat 1.6s ease-in-out infinite;object-fit:cover;background:#18243D}'
+  +'.rth-in{width:min(320px,86vw);padding:14px 16px;border-radius:14px;border:1px solid #D6A65D;background:rgba(255,255,255,.08);color:#fff;font-size:17px;margin-top:12px;outline:none;text-align:center}'
+  +'.rth-in::placeholder{color:#d9c7a8}</style>'
+  +'<img class="rth-logo" src="raheem-logo.png" onerror="this.onerror=null;this.src=\'logo.png\'" alt="">'
+  +'<div style="font-size:26px;font-weight:900;color:#FFD45A;margin-top:16px">🌸 '+site+' 🌸</div>'
+  +'<div style="color:#e88ca5;font-size:15px;margin-top:4px">Muhammad Raheem Chandio</div>'
+  +'<input id="rth-name" class="rth-in" placeholder="Your Name" autocomplete="name">'
+  +'<input id="rth-pass" class="rth-in" type="password" inputmode="numeric" placeholder="Real-Time Password">'
+  +'<div id="rth-err" style="color:#ff9db1;min-height:20px;margin-top:8px;font-size:14px"></div>'
+  +'<button id="rth-open" style="margin-top:6px;background:linear-gradient(90deg,#F5B800,#FFD45A);color:#06132D;border:none;border-radius:99px;padding:15px 44px;font-size:18px;font-weight:900;cursor:pointer">🔓 Open</button>';
+  document.body.appendChild(g);
+  function tryOpen(){
+    var n=document.getElementById('rth-name').value.trim();
+    var p=document.getElementById('rth-pass').value.trim();
+    if(!n){document.getElementById('rth-err').textContent='Please write your name.';return}
+    if(validPass(p)){sessionStorage.setItem(GKEY,'1');g.remove()}
+    else{document.getElementById('rth-err').textContent='Wrong password. Try again.'}
+  }
+  document.getElementById('rth-open').onclick=tryOpen;
+  document.getElementById('rth-pass').addEventListener('keydown',function(e){if(e.key==='Enter')tryOpen()});
+}
+function init(){picker();if(cur>=0&&cur<9)apply(cur);gate()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+</body>
 </html>
