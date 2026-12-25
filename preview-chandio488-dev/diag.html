@@ -1,3 +1,0 @@
-<!doctype html><meta charset=utf-8><pre id=o>loading</pre><script>
-(async()=>{let urls=['https://raw.githubusercontent.com/chandio488/chandio488.github.io/main/index.html','https://chandio488.github.io/assets/music-directory.js','https://raheem-media-discovery.pages.dev/data.json'];let out='';for(let u of urls){try{let t=Date.now();let r=await fetch(u+'?x='+t,{cache:'no-store'});let tx=await r.text();out+=u+' status '+r.status+' len '+tx.length+' ms '+(Date.now()-t)+'\n'}catch(e){out+=u+' ERR '+e+'\n'}}o.textContent=out+'DONE'})();
-</script>
