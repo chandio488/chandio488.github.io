@@ -1,0 +1,10 @@
+<!doctype html><meta charset=utf-8><pre id=o>loading</pre><script>
+fetch('https://raheem-media-discovery.pages.dev/data.json?x='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{
+let a=d.channels||d.items||d;let out='total '+a.length+' keys '+Object.keys(d)+'\n';
+let secs={};a.forEach(x=>{let s=x.section||x.cat||'?';secs[s]=(secs[s]||0)+1});
+out+='SECTIONS '+JSON.stringify(secs,null,1)+'\n';
+for(let s in secs){if(!/ترکش|پی ٹی وی|ڈرام|فلمیں/.test(s))continue;let g=a.filter(x=>(x.section||x.cat)==s);
+let dist=f=>{let m={};g.forEach(x=>{let v=f(x);m[v]=(m[v]||0)+1});return Object.entries(m).sort((p,q)=>q[1]-p[1]).slice(0,15)};
+out+='\n== '+s+' n='+g.length+'\nkind '+JSON.stringify(dist(x=>x.kind))+'\nchannel '+JSON.stringify(dist(x=>x.channel))+'\nnameTop '+JSON.stringify(dist(x=>x.name))+'\nlogoTop '+JSON.stringify(dist(x=>x.logo||x.poster||x.thumb||x.image))+'\nlistParam '+JSON.stringify(dist(x=>{let m=String(x.url||x.embed||'').match(/[?&]list=([^&]+)/);return m?m[1]:'-'}))+'\nidPrefix '+JSON.stringify(dist(x=>String(x.id||'').replace(/[0-9]+$/,'')))+'\nurlHost '+JSON.stringify(dist(x=>{try{return new URL(x.url||x.embed).hostname+new URL(x.url||x.embed).pathname.split('/').slice(0,3).join('/')}catch(e){return '-'}}))+'\nSAMPLES '+JSON.stringify(g.slice(0,3),null,1)+'\nPLAYLIST_SAMPLES '+JSON.stringify(g.filter(x=>/پلے لسٹ/.test(x.name||'')).slice(0,3),null,1)+'\n';}
+document.getElementById('o').textContent=out;}).catch(e=>o.textContent='ERR '+e);
+</script>
