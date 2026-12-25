@@ -1,7 +1,0 @@
-<!doctype html><meta charset=utf-8><pre id=o>loading</pre><iframe id=f style="width:1200px;height:700px"></iframe><script>
-let errs=[];let f=document.getElementById('f');f.src='index.html?v='+Date.now();
-setTimeout(()=>{try{let w=f.contentWindow,d=w.document;w.onerror=e=>errs.push(e);
-let nav=[...d.querySelectorAll('button')].find(b=>/Dramas/.test(b.textContent));if(nav)nav.click();
-setTimeout(()=>{let chips=d.getElementById('chips-tv');let grid=d.getElementById('grid-tv');
-document.getElementById('o').textContent='errs '+errs.join(';')+'\nchipsHTML '+(chips?chips.innerHTML.slice(0,600):'NO chips-tv')+'\nallOn '+[...d.querySelectorAll('#sec-tv button.on')].map(b=>b.textContent).join('|')+'\ngridClass '+(grid&&grid.className)+' gridStart '+(grid?grid.innerHTML.slice(0,500):'NO')+'\nscripts '+d.scripts.length+' lastScript '+(d.scripts[d.scripts.length-1]||{}).textContent.slice(0,200)+'\nDONE'},9000);}catch(e){o.textContent='ERR '+e}},3000);
-</script>
