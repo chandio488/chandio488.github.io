@@ -1,10 +1,12 @@
 <!doctype html><meta charset=utf-8><pre id=o>loading</pre><script>
-fetch('https://raheem-media-discovery.pages.dev/data.json?x='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{
-let a=d.channels||d.items||d;let out='total '+a.length+' keys '+Object.keys(d)+'\n';
-let secs={};a.forEach(x=>{let s=x.section||x.cat||'?';secs[s]=(secs[s]||0)+1});
-out+='SECTIONS '+JSON.stringify(secs,null,1)+'\n';
-for(let s in secs){if(!/ترکش|پی ٹی وی|ڈرام|فلمیں/.test(s))continue;let g=a.filter(x=>(x.section||x.cat)==s);
-let dist=f=>{let m={};g.forEach(x=>{let v=f(x);m[v]=(m[v]||0)+1});return Object.entries(m).sort((p,q)=>q[1]-p[1]).slice(0,15)};
-out+='\n== '+s+' n='+g.length+'\nkind '+JSON.stringify(dist(x=>x.kind))+'\nchannel '+JSON.stringify(dist(x=>x.channel))+'\nnameTop '+JSON.stringify(dist(x=>x.name))+'\nlogoTop '+JSON.stringify(dist(x=>x.logo||x.poster||x.thumb||x.image))+'\nlistParam '+JSON.stringify(dist(x=>{let m=String(x.url||x.embed||'').match(/[?&]list=([^&]+)/);return m?m[1]:'-'}))+'\nidPrefix '+JSON.stringify(dist(x=>String(x.id||'').replace(/[0-9]+$/,'')))+'\nurlHost '+JSON.stringify(dist(x=>{try{return new URL(x.url||x.embed).hostname+new URL(x.url||x.embed).pathname.split('/').slice(0,3).join('/')}catch(e){return '-'}}))+'\nSAMPLES '+JSON.stringify(g.slice(0,3),null,1)+'\nPLAYLIST_SAMPLES '+JSON.stringify(g.filter(x=>/پلے لسٹ/.test(x.name||'')).slice(0,3),null,1)+'\n';}
-document.getElementById('o').textContent=out;}).catch(e=>o.textContent='ERR '+e);
+(async()=>{let d=await(await fetch('https://raheem-media-discovery.pages.dev/data.json?x='+Date.now(),{cache:'no-store'})).json();let a=d.channels;let out='';
+let vid=x=>{let m=String(x.url||'').match(/embed\/([\w-]{6,})/);return m?m[1]:''};
+let ep=x=>{let m=String(x.name||'').match(/(\d+)\s*قسط|قسط\s*(\d+)|Episode\s*(\d+)/i);return m?+(m[1]||m[2]||m[3]):null};
+for(let s of [...new Set(a.map(x=>x.section))]){if(!/ترکش|پی ٹی وی|سلطان محمد فاتح/.test(s))continue;let g=a.filter(x=>x.section==s);let runs=[],cur=[];
+g.forEach(x=>{let e=ep(x);if(cur.length&&e===1){runs.push(cur);cur=[]}cur.push(x)});if(cur.length)runs.push(cur);
+out+='\n== '+s+' n='+g.length+' runsByEp1='+runs.length+'\n';
+for(let r of runs.slice(0,40)){let f=r[0],pl=r.find(x=>/پلے لسٹ/.test(x.name));out+='RUN len='+r.length+' first='+f.id+' '+f.name+' vid='+vid(f)+' last='+r[r.length-1].name+' playlist='+(pl?pl.url:'-')+'\n';
+try{let j=await(await fetch('https://www.youtube.com/oembed?url='+encodeURIComponent('https://www.youtube.com/watch?v='+vid(f))+'&format=json')).json();out+='  OEMBED '+j.title+' | '+j.author_name+'\n'}catch(e){out+='  OEMBED ERR '+e+'\n'}}
+if(/پی ٹی وی/.test(s)){out+='PTV ALL:\n'+g.map(x=>x.id+' '+x.name+' '+(x.logo?'LOGO':'')+' '+x.url).join('\n')+'\n'}}
+document.getElementById('o').textContent=out+'\nDONE';})().catch(e=>o.textContent='ERR '+e);
 </script>
