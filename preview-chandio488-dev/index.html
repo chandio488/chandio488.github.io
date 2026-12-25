@@ -203,6 +203,6 @@ document.addEventListener('input',e=>{if(e.target.id==='q-tv'&&dramaMode())setTi
 let obs=new MutationObserver(()=>{if(dramaMode()&&SERIES){let g=document.getElementById('grid-tv');if(g&&!g.querySelector('[data-series],[data-ep],[data-series-back]'))render()}else if(dramaMode())build()});
 let start=()=>{let g=document.getElementById('grid-tv');if(g)obs.observe(g,{childList:true});build()};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
-setInterval(()=>{let g=document.getElementById('grid-tv');if(dramaMode()&&g&&!g.querySelector('[data-series],[data-ep],[data-series-back]'))render()},4000);
+setInterval(()=>{let g=document.getElementById('grid-tv');if(!g)return;if(dramaMode()){if(OPEN===null&&!g.textContent.includes('Episodes کھولیں'))render()}else if(g.className==='grid')g.className=''},2000);
 })();
 </script>
