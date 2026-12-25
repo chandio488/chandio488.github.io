@@ -1,3 +1,4 @@
-<!doctype html><meta charset=utf-8><pre id=o>loading</pre><script>
-fetch('index.html?x='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{let d=new DOMParser().parseFromString(h,'text/html');let out='scripts '+d.scripts.length+'\n';[...d.scripts].forEach((s,i)=>{try{new Function(s.textContent);out+=i+' OK len '+s.textContent.length+'\n'}catch(e){out+=i+' SYNTAX ERR '+e.message+'\n'}});o.textContent=out+'DONE'}).catch(e=>o.textContent='ERR '+e);
+<!doctype html><meta charset=utf-8><pre id=o>loading</pre><iframe id=f style="width:100%;height:600px"></iframe><script>
+let msgs=[];addEventListener('message',e=>{msgs.push(e.data);o.textContent=msgs.join('\n')});
+fetch('index.html?x='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{h=h.replace('<head>','<head><base href="'+location.href.replace('diag.html','')+'"><script>addEventListener("error",e=>parent.postMessage("ERR "+e.message+" @"+e.lineno,"*"));addEventListener("unhandledrejection",e=>parent.postMessage("REJ "+(e.reason&&e.reason.message||e.reason),"*"));setTimeout(()=>parent.postMessage("COUNTS "+document.body.innerText.slice(0,300),"*"),12000);<\/script>');f.src=URL.createObjectURL(new Blob([h],{type:'text/html'}))});
 </script>
