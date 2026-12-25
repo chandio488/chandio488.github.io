@@ -165,3 +165,44 @@ const CITIES={moro:'📍 Moro (مورو) — Sindh, Naushahro Feroze District ka
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bot]');if(b&&botHits[+b.dataset.bot]){botHits[+b.dataset.bot].act();$('#bot').classList.remove('on')}});
 go(SECTIONS.some(s=>s[0]===location.hash.slice(1))?location.hash.slice(1):'home');loadData();setInterval(async()=>{let back=0;for(const k of['tv','radio','music']){for(const x of D[k].filter(y=>y._dead)){try{await fetch(x.url,{method:'GET',mode:'no-cors',cache:'no-store'});x._dead=false;back++}catch(e){}}}if(back){['tv','radio','music'].forEach(id=>state[id]&&render(id));toast('🔄 '+back+' channel(s) wapas chal pare — auto-return')}},5*60*1000);
 </script></body></html>
+<script>
+/* V8 DRAMA SERIES: real series cards (poster+name+country+language+season), episodes inside */
+(function(){
+let SERIES=null,OPEN=null,loading=false;
+const vid=x=>{let m=String(x.url||'').match(/embed\/([\w-]{6,})/);return m?m[1]:''};
+const epN=x=>{let m=String(x.name||'').match(/(\d+)\s*قسط|قسط\s*(\d+)|episode\s*(\d+)/i);return m?+(m[1]||m[2]||m[3]):null};
+const isPL=x=>/پلے لسٹ|playlist/i.test(x.name||'')||/videoseries/.test(x.url||'');
+function cleanTitle(t){t=String(t||'').split('|')[0];t=t.replace(/episode\s*\d+/ig,'').replace(/bolum\s*\d+/ig,'').replace(/bölüm\s*\d+/ig,'').replace(/\d+\s*قسط/g,'').replace(/قسط\s*\d+/g,'').replace(/\bep\.?\s*\d+/ig,'').replace(/[\-–—:]+\s*$/,'').replace(/\s{2,}/g,' ').trim();return t}
+async function oembed(x){try{let u=isPL(x)?('https://www.youtube.com/playlist?list='+(String(x.url).match(/list=([\w-]+)/)||[])[1]):('https://www.youtube.com/watch?v='+vid(x));let j=await(await fetch('https://www.youtube.com/oembed?url='+encodeURIComponent(u)+'&format=json')).json();return j}catch(e){return null}}
+async function build(){if(SERIES||loading)return;loading=true;try{
+let d=await(await fetch('https://raheem-media-discovery.pages.dev/data.json?x='+Date.now(),{cache:'no-store'})).json();let a=d.channels||[];let out=[];
+for(let s of [...new Set(a.map(x=>x.section))]){if(!/ترکش|پی ٹی وی|سلطان محمد فاتح/.test(s||''))continue;let g=a.filter(x=>x.section===s);let ptv=/پی ٹی وی/.test(s);let runs=[],cur=[];
+g.forEach(x=>{if(ptv){cur.push(x);if(isPL(x)){runs.push(cur);cur=[]}}else{if(cur.length&&epN(x)===1){runs.push(cur);cur=[]}cur.push(x)}});if(cur.length)runs.push(cur);
+runs.forEach((r,i)=>out.push({sec:s,ptv,items:r,idx:i}));}
+out.sort((p,q)=>(q.ptv-p.ptv));
+await Promise.all(out.map(async r=>{let first=r.items.find(x=>!isPL(x))||r.items[0];let pl=r.items.find(isPL);let j=await oembed(r.ptv&&pl?pl:first);if((!j||!j.title)&&pl&&first!==pl)j=await oembed(first);
+let named=r.items.find(x=>!isPL(x)&&epN(x)===null&&x.name&&x.name.length>3);
+r.title=/فاتح/.test(r.sec)?'Sultan Muhammad Fatih — سلطان محمد فاتح':(cleanTitle(j&&j.title)||(named?cleanTitle(named.name):(r.ptv?'PTV Classic Drama '+(r.idx+1):'Turkish Drama '+(r.idx+1))));
+r.poster=(j&&j.thumbnail_url)||first.logo||(vid(first)?'https://i.ytimg.com/vi/'+vid(first)+'/hqdefault.jpg':'');
+r.country=r.ptv?'🇵🇰 Pakistan':'🇹🇷 Turkey';r.lang=r.ptv?'Urdu':'Urdu Dubbed';
+let sm=String((j&&j.title)||'').match(/season\s*\d+|S\d{2}\b/i);r.season=sm?sm[0].replace(/^S0?/i,'Season '):'';
+r.eps=r.items.filter(x=>!isPL(x)).length;r.hasPL=!!pl;r.tags=(r.title+' '+r.sec+' '+r.country+' '+r.lang+(r.ptv?' PTV Pakistan classic':' Turkish Turkey')).toLowerCase();}));
+SERIES=out;}catch(e){SERIES=[]}loading=false;render();}
+function dramaMode(){let c=document.querySelector('#sec-tv .chip.on');return c&&/^(🎭 Dramas|Web Series|Dramas)$/.test(c.textContent.trim())}
+function card(r,i){return '<article class="card" data-series="'+i+'" style="cursor:pointer;text-align:center">'+(r.poster?'<img src="'+esc(r.poster)+'" alt="" loading="lazy" style="width:100%;height:150px;object-fit:cover;border-radius:12px;border:2px solid gold">':'<div style="font-size:44px">🎭</div>')+'<h3 style="font-size:19px;line-height:1.35">'+esc(r.title)+'</h3><p>'+r.country+' • 🗣 '+r.lang+(r.season?' • '+esc(r.season):'')+'</p><p>🎬 '+(r.eps?r.eps+' Episodes':'Complete Playlist')+(r.hasPL&&r.eps?' + مکمل پلے لسٹ':'')+'</p><span class="tag">▶ Episodes کھولیں</span></article>'}
+function render(){let grid=document.getElementById('grid-tv');if(!grid||!dramaMode())return;if(!SERIES){build();return}
+let q=(document.getElementById('q-tv')||{}).value||'';q=q.trim().toLowerCase();
+if(OPEN!==null&&SERIES[OPEN]){let r=SERIES[OPEN];let eps=r.items.filter(x=>!q||x.name.toLowerCase().includes(q));
+grid.innerHTML='<article class="card" data-series-back="1" style="cursor:pointer;text-align:center"><h3>⬅ واپس — All Dramas</h3><p>'+esc(r.title)+'</p></article>'+eps.map(x=>{let n=epN(x);let label=isPL(x)?'▶ مکمل پلے لسٹ — Complete Playlist':(n?'🎬 Episode '+n+' — قسط '+n:'🎬 '+x.name);return '<article class="card" data-ep="'+esc(x.url)+'" data-epname="'+esc(r.title+' — '+label)+'" style="cursor:pointer;text-align:center">'+(vid(x)?'<img src="https://i.ytimg.com/vi/'+vid(x)+'/mqdefault.jpg" alt="" loading="lazy" style="width:100%;height:120px;object-fit:cover;border-radius:12px">':'<div style="font-size:36px">🎭</div>')+'<h3>'+esc(label)+'</h3><p>'+r.country+' • '+r.lang+'</p><span class="tag">▶ Play</span></article>'}).join('');
+let c=document.getElementById('count-tv');if(c)c.textContent=r.title+' • '+eps.length+' episodes';return}
+let list=SERIES.map((r,i)=>[r,i]).filter(([r])=>!q||r.tags.includes(q));
+grid.innerHTML=list.length?list.map(([r,i])=>card(r,i)).join(''):'<article class="card"><h3>کوئی ڈرامہ نہیں ملا</h3><p>Search badal kar dekhen — PTV ya Turkish likhen.</p></article>';
+let c=document.getElementById('count-tv');if(c)c.textContent=list.length+' drama series • '+list.reduce((n,[r])=>n+r.eps,0)+' episodes';}
+document.addEventListener('click',e=>{let b=e.target.closest('[data-series-back]');if(b){OPEN=null;render();return}let s=e.target.closest('[data-series]');if(s){OPEN=+s.dataset.series;let q=document.getElementById('q-tv');if(q)q.value='';render();document.getElementById('sec-tv').scrollIntoView({behavior:'smooth'});return}let ep=e.target.closest('[data-ep]');if(ep&&typeof playTV==='function')playTV({name:ep.dataset.epname,url:ep.dataset.ep,cat:'Dramas',sub:'Chandio488.Dev Dramas'});});
+document.addEventListener('input',e=>{if(e.target.id==='q-tv'&&dramaMode())setTimeout(render,30)});
+let obs=new MutationObserver(()=>{if(dramaMode()&&SERIES){let g=document.getElementById('grid-tv');if(g&&!g.querySelector('[data-series],[data-ep],[data-series-back]'))render()}else if(dramaMode())build()});
+let start=()=>{let g=document.getElementById('grid-tv');if(g)obs.observe(g,{childList:true});build()};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+setInterval(()=>{let g=document.getElementById('grid-tv');if(dramaMode()&&g&&!g.querySelector('[data-series],[data-ep],[data-series-back]'))render()},4000);
+})();
+</script>
