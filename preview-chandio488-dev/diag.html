@@ -1,12 +1,7 @@
-<!doctype html><meta charset=utf-8><pre id=o>loading</pre><script>
-(async()=>{let d=await(await fetch('https://raheem-media-discovery.pages.dev/data.json?x='+Date.now(),{cache:'no-store'})).json();let a=d.channels;let out='';
-let vid=x=>{let m=String(x.url||'').match(/embed\/([\w-]{6,})/);return m?m[1]:''};
-let ep=x=>{let m=String(x.name||'').match(/(\d+)\s*قسط|قسط\s*(\d+)|Episode\s*(\d+)/i);return m?+(m[1]||m[2]||m[3]):null};
-for(let s of [...new Set(a.map(x=>x.section))]){if(!/ترکش|پی ٹی وی|سلطان محمد فاتح/.test(s))continue;let g=a.filter(x=>x.section==s);let runs=[],cur=[];
-g.forEach(x=>{let e=ep(x);if(cur.length&&e===1){runs.push(cur);cur=[]}cur.push(x)});if(cur.length)runs.push(cur);
-out+='\n== '+s+' n='+g.length+' runsByEp1='+runs.length+'\n';
-for(let r of runs.slice(0,40)){let f=r[0],pl=r.find(x=>/پلے لسٹ/.test(x.name));out+='RUN len='+r.length+' first='+f.id+' '+f.name+' vid='+vid(f)+' last='+r[r.length-1].name+' playlist='+(pl?pl.url:'-')+'\n';
-try{let j=await(await fetch('https://www.youtube.com/oembed?url='+encodeURIComponent('https://www.youtube.com/watch?v='+vid(f))+'&format=json')).json();out+='  OEMBED '+j.title+' | '+j.author_name+'\n'}catch(e){out+='  OEMBED ERR '+e+'\n'}}
-if(/پی ٹی وی/.test(s)){out+='PTV ALL:\n'+g.map(x=>x.id+' '+x.name+' '+(x.logo?'LOGO':'')+' '+x.url).join('\n')+'\n'}}
-document.getElementById('o').textContent=out+'\nDONE';})().catch(e=>o.textContent='ERR '+e);
+<!doctype html><meta charset=utf-8><pre id=o>loading</pre><iframe id=f style="width:1200px;height:700px"></iframe><script>
+let errs=[];let f=document.getElementById('f');f.src='index.html?v='+Date.now();
+setTimeout(()=>{try{let w=f.contentWindow,d=w.document;w.onerror=e=>errs.push(e);
+let nav=[...d.querySelectorAll('button')].find(b=>/Dramas/.test(b.textContent));if(nav)nav.click();
+setTimeout(()=>{let chips=d.getElementById('chips-tv');let grid=d.getElementById('grid-tv');
+document.getElementById('o').textContent='errs '+errs.join(';')+'\nchipsHTML '+(chips?chips.innerHTML.slice(0,600):'NO chips-tv')+'\nallOn '+[...d.querySelectorAll('#sec-tv button.on')].map(b=>b.textContent).join('|')+'\ngridClass '+(grid&&grid.className)+' gridStart '+(grid?grid.innerHTML.slice(0,500):'NO')+'\nscripts '+d.scripts.length+' lastScript '+(d.scripts[d.scripts.length-1]||{}).textContent.slice(0,200)+'\nDONE'},9000);}catch(e){o.textContent='ERR '+e}},3000);
 </script>
