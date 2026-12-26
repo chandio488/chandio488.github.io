@@ -1182,5 +1182,18 @@ function init(){picker();if(cur>=0&&cur<9)apply(cur);gate()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
+
+<!-- RAHEEM-CENTRE-WATERMARK-20261226 : centre brand logo, owner order 26 Dec 2026 -->
+<style>#plogo,#wm{display:none!important}.raheem-wm-20261226{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;pointer-events:none;text-align:center;opacity:.18}.raheem-wm-20261226 img{width:min(18vw,96px);min-width:52px;aspect-ratio:1;object-fit:cover;border-radius:50%;display:block;margin:0 auto}.raheem-wm-20261226 span{display:block;margin-top:2px;font:700 13px/1.2 system-ui,sans-serif;color:#fff;text-shadow:0 1px 4px #000;white-space:nowrap}</style>
+<script>(function(){var NAME="Chandio TV",IMG="https://chandiotv.pages.dev/wm-logo.png?v=20261226",SELS=["#ltvScreen"];
+function add(c){if(!c||c.querySelector('.raheem-wm-20261226'))return;
+if(getComputedStyle(c).position==='static')c.style.position='relative';
+var d=document.createElement('div');d.className='raheem-wm-20261226';d.setAttribute('aria-hidden','true');
+var i=document.createElement('img');i.src=IMG;i.alt='';var s=document.createElement('span');s.textContent=NAME;
+d.appendChild(i);d.appendChild(s);c.appendChild(d);}
+function run(){SELS.forEach(function(q){document.querySelectorAll(q).forEach(add);});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
+setInterval(run,3000);})();</script>
+<!-- /RAHEEM-CENTRE-WATERMARK-20261226 -->
 </body>
 </html>
